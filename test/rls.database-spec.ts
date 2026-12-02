@@ -172,6 +172,22 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
     >`SELECT NOT has_database_privilege('hanoflow_test_fixture','hanoflow','CONNECT') AND NOT EXISTS (SELECT 1 FROM pg_auth_members a JOIN pg_roles r ON r.oid=a.member WHERE r.rolname IN ('hanoflow_runtime','hanoflow_test_fixture')) safe`;
     expect(r[0]?.safe).toBe(true);
   });
+  it('transfers schema ownership without granting database CREATE or inherited bootstrap authority', async () => {
+    const rows = await runtime.$queryRaw<Array<{ safe: boolean }>>`
+      SELECT pg_get_userbyid(d.datdba) = 'hanoflow'
+        AND (SELECT count(*) = 2 FROM pg_namespace
+             WHERE nspname IN ('public', 'hf_security') AND nspowner = m.oid)
+        AND NOT has_database_privilege(m.oid, d.oid, 'CREATE')
+        AND NOT has_database_privilege(m.oid, d.oid, 'TEMP')
+        AND NOT (m.rolsuper OR m.rolbypassrls OR m.rolcreatedb OR m.rolcreaterole
+                 OR m.rolinherit OR m.rolreplication)
+        AND (SELECT count(*) = 1 AND bool_and(roleid = 'hanoflow_bootstrap'::regrole
+               AND set_option AND NOT inherit_option AND NOT admin_option)
+             FROM pg_auth_members WHERE member = m.oid) AS safe
+      FROM pg_database d, pg_roles m
+      WHERE d.datname = current_database() AND m.rolname = 'hanoflow_migrator'`;
+    expect(rows).toEqual([{ safe: true }]);
+  });
   it.each([
     'hanoflow',
     'hanoflow_migrator',

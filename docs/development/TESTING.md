@@ -92,7 +92,16 @@ migrations separately; tests never repair a missing schema silently.
 
 No new offline test duplicates database constraints. The existing offline layer
 continues to verify guards, configuration, dependency-free health and lifecycle.
-CI deploys migrations specifically to its ephemeral test URL before test:db.
+For changes to fresh CI provisioning, run the database job from a disposable
+PostgreSQL 18 cluster with its own loopback namespace, empty `hanoflow` and
+`hanoflow_test`, and an isolated checkout. Run the actual CI preparation,
+then `npm run db:migrate:deploy` with `HANOFLOW_MIGRATION_ENV=.env.test-migrations`.
+Verify that a second deployment reports no pending migrations and that repeat
+preparation refuses the initialized target. Continue through fixture policies,
+build, database acceptance, marked Redis authentication and the applied indexed
+lookup gate. Local acceptance of bootstrap changes requires this fresh run.
+The real database suites check the six checksums, table and schema ownership,
+migrator privileges, role memberships and FORCE RLS.
 
 ## Password tests and benchmarks
 

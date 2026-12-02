@@ -1,5 +1,41 @@
 # Development progress
 
+## Task 2.7 fresh CI bootstrap correction — 2026-12-02
+
+The CI administrator now deploys the four pinned historical migrations to both
+fresh CI databases before the test ownership transition. The restricted
+migrator deploys migrations 5–6. This resolves the locally reproduced 42501
+at migration 1. All six test ledger checksums matched and redeployment was
+a no-op. The twelve FORCE RLS tables, effective role privileges, guarded
+fixture connections and runtime verifier passed. Partial initialization
+refused automatic re-entry in both the original and a clean workspace.
+
+Fresh rerun: **497 tests in 32 suites passed**, including one new regression
+for migrator privileges and ownership. The indexed probe passed all 12 cases.
+Task 2.7 remains implemented and locally accepted. The owner will update PR #6
+and review the hosted checks before merge. Production restrictions continue.
+See the [correction and verification report](TASK-2.7-HOSTED-CI-INVESTIGATION.md).
+
+## Task 2.7 hosted CI migration investigation — 2026-12-02
+
+PR6 remains open/unmerged on feature/authentication-api at b73ff28; live remote
+main and local main remain7cd0a9e. Hosted checks/redis passed; database failed.
+A separate disposable PostgreSQL18.7 reproduction confirmed migration1 line5,
+CREATE SCHEMA IF NOT EXISTS public, fails42501 (permission denied for database
+hanoflow_test) under migrator despite ownership/CREATE of public. The logged25P02
+is secondary. Local acceptance used databases whose original migrations1–4
+preceded restricted-role hardening; hosted CI incorrectly reverses that order.
+
+An independent fresh-cluster control applied unchanged1–4 with existing controlled
+administration, then existing hardening, then5–6 as restricted migrator: all six
+checksums matched,12 FORCE-RLS tables, no new/broader privilege grant. Proposed
+correction is CI-only staged bootstrap in database-ci-prepare.mjs, pending approval;
+no implementation, historical migration or security workaround was applied.
+All owned containers/volumes/networks/private credentials were cleaned; original
+infrastructure and source files unchanged. Local acceptance remains recorded;
+hosted bootstrap/merge remains blocked. No Git writes or Task2.8.
+See [full investigation](TASK-2.7-HOSTED-CI-INVESTIGATION.md).
+
 ## Task 2.7 approved CI correction — 2026-12-02
 
 The duplicated authentication CI block was corrected with owner approval on

@@ -8,6 +8,16 @@ push, merge, deployment or Task 2.8.
 
 ## Executive result
 
+**Latest CI bootstrap verification, 2026-12-02.** The database job on PR #6
+at `b73ff28` failed when migration 1 required database CREATE after hardening.
+The corrected preparation passed locally from empty PostgreSQL 18 databases.
+All six test migrations finished with their original checksums, all twelve RLS
+tables retained forced policies, and the restricted runtime verifier passed.
+The fresh run passed 497 tests in 32 suites, including the new migrator
+privilege regression. The acceptance totals below describe the earlier run.
+Green hosted CI on the correction and owner merge review remain pending.
+[Fresh database report](TASK-2.7-HOSTED-CI-INVESTIGATION.md)
+
 **All automated checks passed:** 496 existing tests across 32 suites, plus
 85 supplemental real HTTP assertions and 40 preflight/security assertions.
 The supplemental assertions are not additional Jest tests and are not included

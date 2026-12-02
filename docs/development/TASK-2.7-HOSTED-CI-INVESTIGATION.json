@@ -1,0 +1,215 @@
+{
+  "investigatedOn": "2026-12-02",
+  "implementationChanged": false,
+  "repository": {
+    "branch": "feature/authentication-api",
+    "head": "b73ff28228441c8ae8081c81ad93f1ea4019d419",
+    "localMain": "7cd0a9e496067a74a1daf863d080e8819e9fa008",
+    "remoteMain": "7cd0a9e496067a74a1daf863d080e8819e9fa008",
+    "prNumber": 6,
+    "prState": "open",
+    "merged": false
+  },
+  "hostedRun": {
+    "id": 46879448763,
+    "checks": "success",
+    "redis": "success",
+    "database": "failure",
+    "failedStep": "Run npm run db:migrate:deploy"
+  },
+  "failure": {
+    "run": "18827ce6-ea3d-41c2-a36f-38cb82b69a3d",
+    "investigationOnly": true,
+    "hostPort": 15434,
+    "container": "hanoflow-ci-investigation-18827ce6-ea3",
+    "volume": "hanoflow-ci-investigation-18827ce6-ea3-data",
+    "network": "hanoflow-ci-investigation-18827ce6-ea3-net",
+    "sourceCommit": "b73ff28228441c8ae8081c81ad93f1ea4019d419",
+    "targetAdaptation": "Only 5434 -> isolated host port in private diagnostic script copies; SQL and role sequence unchanged",
+    "cleanup": {
+      "containerRemoved": true,
+      "volumeRemoved": true,
+      "networkRemoved": true,
+      "privateWorkspaceRemoved": true
+    },
+    "imageId": "sha256:c699303802144847d238196173655dbbecf7a96aeca1565f2b02eb671a1f0b6b",
+    "containerId": "916ce4034c5314d192dd23124b10e9f63e220ec814d969040d59e4583b28c5d3",
+    "initialIdentity": {
+      "db": "hanoflow_test",
+      "role": "hanoflow",
+      "login": "hanoflow",
+      "version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "encoding": "UTF8",
+      "lc_collate": "en_US.utf8",
+      "database_owner": "hanoflow",
+      "public_schema_owner": "pg_database_owner"
+    },
+    "initialApplicationObjects": 0,
+    "provisionExit": 0,
+    "migrator": {
+      "db": "hanoflow_test",
+      "role": "hanoflow_migrator",
+      "login": "hanoflow_migrator",
+      "rolsuper": false,
+      "rolbypassrls": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": false,
+      "db_connect": true,
+      "db_create": false,
+      "schema_usage": true,
+      "schema_create": true,
+      "schema_owner": "hanoflow_migrator"
+    },
+    "deployExit": 1,
+    "deployLog": [
+      "6 migrations found in prisma/migrations",
+      "Applying migration `20261126190000_core_identity`",
+      "Error: ERROR: current transaction is aborted, commands ignored until end of transaction block"
+    ],
+    "originalError": {
+      "statement": "CREATE SCHEMA IF NOT EXISTS \"public\";",
+      "migration": "20261126190000_core_identity",
+      "line": 5,
+      "sqlstate": "42501",
+      "message": "permission denied for database hanoflow_test",
+      "routine": "aclcheck_error"
+    },
+    "secondaryError": {
+      "sqlstate": "25P02",
+      "message": "current transaction is aborted, commands ignored until end of transaction block"
+    },
+    "existingPublicSchemaDdlControlPassed": true,
+    "migrationLedger": [
+      {
+        "migration_name": "20261126190000_core_identity",
+        "checksum": "2c83680416255de3c430b30238525fc9b02b4dfedf96006e245cec3ccfb93bda",
+        "finished": false,
+        "rolled_back": false
+      }
+    ],
+    "applicationTablesAfter": 0,
+    "collationPresent": true,
+    "adminExistingSchemaControlPassed": true,
+    "confirmed": true,
+    "originalFilesUnchanged": true,
+    "existingInfrastructureUnchanged": true
+  },
+  "stagedBootstrapDiagnosticControl": {
+    "run": "c693a112-6b61-48e6-b30e-551d7191a264",
+    "investigationOnly": true,
+    "hostPort": 15434,
+    "container": "hanoflow-ci-investigation-c693a112-6b6",
+    "volume": "hanoflow-ci-investigation-c693a112-6b6-data",
+    "network": "hanoflow-ci-investigation-c693a112-6b6-net",
+    "control": "Original local staged bootstrap; no new privilege grants",
+    "sourceCommit": "b73ff28228441c8ae8081c81ad93f1ea4019d419",
+    "targetAdaptation": "Only 5434 -> isolated host port in private diagnostic script copies; SQL and role sequence unchanged",
+    "cleanup": {
+      "containerRemoved": true,
+      "volumeRemoved": true,
+      "networkRemoved": true,
+      "privateWorkspaceRemoved": true
+    },
+    "imageId": "sha256:c699303802144847d238196173655dbbecf7a96aeca1565f2b02eb671a1f0b6b",
+    "containerId": "0618edb385f2da447f908b1c21068725938efc728f9fccbc825d65e0a5ccd312",
+    "initialIdentity": {
+      "db": "hanoflow_test",
+      "role": "hanoflow",
+      "login": "hanoflow",
+      "version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "encoding": "UTF8",
+      "lc_collate": "en_US.utf8",
+      "database_owner": "hanoflow",
+      "public_schema_owner": "pg_database_owner"
+    },
+    "initialApplicationObjects": 0,
+    "bootstrap": [
+      {
+        "database": "hanoflow",
+        "exit": 0
+      },
+      {
+        "database": "hanoflow_test",
+        "exit": 0
+      }
+    ],
+    "provisionExit": 0,
+    "migrator": {
+      "db": "hanoflow_test",
+      "role": "hanoflow_migrator",
+      "login": "hanoflow_migrator",
+      "rolsuper": false,
+      "rolbypassrls": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": false,
+      "db_connect": true,
+      "db_create": false,
+      "schema_usage": true,
+      "schema_create": true,
+      "schema_owner": "hanoflow_migrator"
+    },
+    "deployExit": 0,
+    "deployLog": [
+      "6 migrations found in prisma/migrations",
+      "Applying migration `20261127210000_restricted_runtime_rls`",
+      "Applying migration `20261127220000_authentication_credential_access`"
+    ],
+    "migrationLedger": [
+      {
+        "migration_name": "20261126190000_core_identity",
+        "checksum": "2c83680416255de3c430b30238525fc9b02b4dfedf96006e245cec3ccfb93bda",
+        "finished": true,
+        "rolled_back": false
+      },
+      {
+        "migration_name": "20261126200000_password_credential",
+        "checksum": "e431694c00462c397cb225ea0f585b67e1ff751e0c551ad6f6facc40b32e4c9c",
+        "finished": true,
+        "rolled_back": false
+      },
+      {
+        "migration_name": "20261126210000_sessions_and_tokens",
+        "checksum": "e28edb10b7357897b13b13fff79af431cc3fb899d28a7d39551c89b54968a233",
+        "finished": true,
+        "rolled_back": false
+      },
+      {
+        "migration_name": "20261126220000_rbac_tenant_context",
+        "checksum": "e05e79a1ebda21adffce1e489fa2e5a1ec0f58c10f60647725c93be0283a72bc",
+        "finished": true,
+        "rolled_back": false
+      },
+      {
+        "migration_name": "20261127210000_restricted_runtime_rls",
+        "checksum": "1c460691b820a43917dc61777b39b0e187830e4e1308cae9d6bdcc75de6ea220",
+        "finished": true,
+        "rolled_back": false
+      },
+      {
+        "migration_name": "20261127220000_authentication_credential_access",
+        "checksum": "4195005e74266e1c8dcba92dbdcce8c45623be39e0f23d7b4f88fe901bca74a9",
+        "finished": true,
+        "rolled_back": false
+      }
+    ],
+    "applicationTablesAfter": 12,
+    "collationPresent": true,
+    "adminExistingSchemaControlPassed": true,
+    "forcedRlsCount": 12,
+    "confirmed": true,
+    "originalFilesUnchanged": true,
+    "existingInfrastructureUnchanged": true
+  },
+  "limits": {
+    "hostedPostgresExactMinorNotIndependentlyConfirmed": true,
+    "fullApplicationSuitesNotRerun": true,
+    "proposedProjectCorrectionNotImplemented": true
+  },
+  "cleanup": {
+    "allLabeledInvestigationContainersVolumesNetworksAbsent": true,
+    "originalInfrastructureUnchanged": true,
+    "originalFilesUnchanged": true
+  }
+}

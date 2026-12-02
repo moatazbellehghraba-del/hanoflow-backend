@@ -75,7 +75,7 @@ Last merged baseline: **420 tests / 27 suites**, 12 application tables, five mig
 - [x] **2.4** Session, AccessToken, RefreshToken. Digest-only storage, atomic rotation, strict replay revocation, expiry and audit. 324 tests / 24 suites.
 - [x] **2.5** Role, Permission, MembershipRole, RolePermission. Tenant context, trusted proofs, delegation limits, last-owner invariant, transactional tenant selection. 388 tests / 26 suites.
 - [x] **2.6** Restricted PostgreSQL runtime, ENABLE/FORCE RLS on all 12 application tables, transaction-local contexts, fixture/bootstrap isolation, insert-only runtime audit, runtime privilege verification. 420 tests / 27 suites (241 offline, 168 PostgreSQL, 11 Redis).
-- [ ] **2.7 — IMPLEMENTED / LOCALLY ACCEPTED** Public authentication APIs; pending GitHub CI and merge; duplicate CI block corrected and locally validated.
+- [ ] **2.7 — IMPLEMENTED / LOCALLY ACCEPTED** Public authentication APIs. The fresh CI bootstrap correction passed 497 local tests. PR #6 awaits green hosted CI and merge.
 - [ ] **2.8** Controlled and self-service onboarding, tenant/owner creation, invitations, existing-account membership joining; preserve eligibility and last-owner rules. Design gate first.
 - [ ] **2.9** Email verification, password recovery, expiring single-use action tokens, credential change and session revocation.
 - [ ] **2.10** Reliable email delivery, templates, BullMQ retries, durable outbox if needed; no raw secrets in job payloads.
@@ -122,9 +122,11 @@ blocker is resolved; GitHub CI and merge remain pending. Production advisory
 GHSA-7mx3-vvmw-hjmv, hosting/TLS/proxy, Secure-cookie verification, compromised-
 password screening, client coordination and operational restrictions remain.
 
-Local acceptance is complete; `[x]` continues to mean merged. Next authorized action
-requires staging/commit/push/PR approval and green GitHub CI; the approved CI
-correction is complete and locally validated.
+PR #6 at `b73ff28` failed during fresh database initialization. The corrected
+order passed on disposable PostgreSQL 18 with six matching migration checksums,
+twelve FORCE RLS tables and 497 passing tests in 32 suites. Owner review and
+Git integration precede a new hosted run. All three jobs must pass before merge.
+[Fresh bootstrap verification](docs/development/TASK-2.7-HOSTED-CI-INVESTIGATION.md)
 Task 2.8 remains a future design gate after merge and separate authorization.
 
 ### Security invariants and open debt
@@ -265,6 +267,7 @@ Manual acceptance / CI / merge status:
 | ---------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-01 | Initial master roadmap created                     | Conversation-derived snapshot; 2.7 still in progress                                                                        |
 | 2026-12-02 | Task 2.7 locally accepted; manual fixtures cleaned | 496 tests/32 suites, 85 HTTP, 40 preflight and 35 real-browser assertions; CI correction validated; GitHub CI/merge pending |
+| 2026-12-02 | Fresh database bootstrap correction verified       | 497 tests/32 suites, six checksums, restricted ownership and restart refusal verified. Hosted CI and merge pending.         |
 
 Append future checkpoints here or link detailed reports. Keep historical accepted milestones intact and update the current dashboard and active handoff together.
 
