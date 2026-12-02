@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
+import { safeRequestPath } from './safe-request-path.js';
 
 declare module 'express-serve-static-core' {
   interface Request {
@@ -24,7 +25,7 @@ export function requestMetadata(
       event: 'http_request',
       requestId: req.requestId,
       method: req.method,
-      path: req.originalUrl.split('?')[0],
+      path: safeRequestPath(req),
       statusCode: res.statusCode,
       durationMs: Math.round(performance.now() - started),
     });

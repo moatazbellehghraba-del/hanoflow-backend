@@ -56,6 +56,18 @@ jobs:
       - run: node scripts/database-security.mjs test-fixtures
       - run: npm run build
       - run: node scripts/database-acceptance.mjs
+      - name: Prepare restricted authentication configuration
+        run: node scripts/auth-ci-prepare.mjs
+      - name: Start marked isolated Redis for combined authentication acceptance
+        id: auth_redis
+        run: npm run redis:test:up
+      - name: Verify actual authentication, races, distributed limits and outage recovery
+        run: npm run test:auth
+      - name: Verify applied indexed lookup with rollback-only representative fixtures
+        run: node scripts/auth-indexed-credential-probe.mjs --applied-regression
+      - name: Stop only the verified authentication test Redis container
+        if: always() && steps.auth_redis.outcome == 'success'
+        run: npm run redis:test:stop
   redis:
     runs-on: ubuntu-latest
     timeout-minutes: 10

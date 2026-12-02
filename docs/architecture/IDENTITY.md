@@ -1,5 +1,9 @@
 # Core identity database foundation — Tasks 2.2 through 2.5
 
+## Task 2.7 current integration
+
+Task2.7 adds approved private indexed credential access and public authentication without new models or onboarding. User email columns stay hidden and password modification stays prohibited. Current user output excludes email. See [AUTHENTICATION](AUTHENTICATION.md) for migration six and the proof boundary superseding historical blanket credential denial.
+
 Task 2.6 adds restricted-role RLS and immutable User/Tenant primary identifiers.
 Global identity/session access has explicit private paths; normal runtime has no
 PasswordCredential persistence access or unrestricted User/email access. Historical

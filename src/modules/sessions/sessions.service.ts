@@ -30,7 +30,13 @@ export interface IssuedSession {
   accessExpiresAt: Date;
   refreshExpiresAt: Date;
 }
-export type SessionIssuance = IssuedSession | { status: 'invalid' | 'replay' };
+export type SessionIssuance =
+  IssuedSession | { status: 'invalid' | 'replay' | 'context-mismatch' };
+export interface SessionExchangeExpectation {
+  readonly client: SessionClientKind;
+  readonly tenant?: string;
+  readonly contextVersion?: number;
+}
 export type SessionValidation =
   | {
       status: 'valid';
@@ -133,11 +139,16 @@ export class SessionsService {
     predecessorId?: string,
   ): Promise<IssuedSession> {
     await sessionContext(tx, session.id);
-    const times = activityTimes(
-      now,
-      session.absoluteExpiresAt,
-      policyFor(session.client),
+    const limit = Math.min(
+      session.idleExpiresAt.getTime(),
+      session.absoluteExpiresAt.getTime(),
     );
+    const times = {
+      accessExpiresAt: new Date(
+        Math.min(now.getTime() + policyFor(session.client).accessMs, limit),
+      ),
+      refreshExpiresAt: new Date(limit),
+    };
     const access = this.tokens.issue('access');
     const refresh = this.tokens.issue('refresh');
     await tx.accessToken.create({
@@ -182,34 +193,51 @@ export class SessionsService {
       !['BROWSER', 'MOBILE'].includes(client)
     )
       return { status: 'invalid' };
-    return this.transaction(async (tx) => {
-      await sessionLookup(tx);
-      const user = await this.lockUser(tx, identity.userId);
-      if (!this.eligible(user)) return { status: 'invalid' };
-      const now = await this.now(tx);
-      const policy = policyFor(client);
-      const absoluteExpiresAt = new Date(now.getTime() + policy.absoluteMs);
-      const times = activityTimes(now, absoluteExpiresAt, policy);
-      const session = await tx.session.create({
-        data: {
-          userId: identity.userId,
-          client,
-          createdAt: now,
-          lastActivityAt: now,
-          idleExpiresAt: times.idleExpiresAt,
-          absoluteExpiresAt,
-        },
-      });
-      const issued = await this.issue(tx, session, now);
-      await this.audit.write(tx, {
-        kind: 'established',
+    return this.transaction((tx) =>
+      this.establishIn(tx, identity, client, correlationId),
+    );
+  }
+
+  // Internal authenticated caller boundary. Auth performs locked credential
+  // revalidation before entering this method, on this same transaction/client.
+  async establishIn(
+    tx: Tx,
+    identity: AuthenticatedIdentity,
+    client: SessionClientKind,
+    correlationId: string,
+  ): Promise<SessionIssuance> {
+    if (
+      !uuid.test(identity.userId) ||
+      !uuid.test(correlationId) ||
+      !['BROWSER', 'MOBILE'].includes(client)
+    )
+      return { status: 'invalid' };
+    await sessionLookup(tx);
+    const user = await this.lockUser(tx, identity.userId);
+    if (!this.eligible(user)) return { status: 'invalid' };
+    const now = await this.now(tx);
+    const policy = policyFor(client);
+    const absoluteExpiresAt = new Date(now.getTime() + policy.absoluteMs);
+    const times = activityTimes(now, absoluteExpiresAt, policy);
+    const session = await tx.session.create({
+      data: {
         userId: identity.userId,
-        sessionId: session.id,
         client,
-        correlationId,
-      });
-      return issued;
+        createdAt: now,
+        lastActivityAt: now,
+        idleExpiresAt: times.idleExpiresAt,
+        absoluteExpiresAt,
+      },
     });
+    const issued = await this.issue(tx, session, now);
+    await this.audit.write(tx, {
+      kind: 'established',
+      userId: identity.userId,
+      sessionId: session.id,
+      client,
+      correlationId,
+    });
+    return issued;
   }
 
   async validateAccess(raw: string): Promise<SessionValidation> {
@@ -223,6 +251,7 @@ export class SessionsService {
     tx: Tx,
     raw: string,
     tenantWrite = false,
+    identityWrite = false,
   ): Promise<SessionValidation> {
     const digest = this.tokens.digest(raw, 'access');
     if (!digest) return { status: 'invalid' };
@@ -242,7 +271,7 @@ export class SessionsService {
       select: { userId: true },
     });
     if (!locatedSession) return { status: 'invalid' };
-    const user = await this.lockUser(tx, locatedSession.userId, true);
+    const user = await this.lockUser(tx, locatedSession.userId, !identityWrite);
     const session = await this.lockSession(tx, token.sessionId, true);
     const contextEligible = session
       ? await this.contextEligible(tx, session, tenantWrite)
@@ -269,7 +298,11 @@ export class SessionsService {
     };
   }
 
-  async refresh(raw: string, correlationId: string): Promise<SessionIssuance> {
+  async refresh(
+    raw: string,
+    correlationId: string,
+    expected?: SessionExchangeExpectation,
+  ): Promise<SessionIssuance> {
     const digest = this.tokens.digest(raw, 'refresh');
     if (!digest || !uuid.test(correlationId)) return { status: 'invalid' };
     return this.transaction(async (tx) => {
@@ -320,6 +353,8 @@ export class SessionsService {
         // Return commits revocation/audit before reporting replay; do NOT throw here.
         return { status: 'replay' };
       }
+      if (expected && session.client !== expected.client)
+        return { status: 'invalid' };
       if (
         !this.eligible(user) ||
         !contextEligible ||
@@ -337,12 +372,11 @@ export class SessionsService {
         session.absoluteExpiresAt,
         policyFor(session.client),
       );
-      await tx.session.update({
+      const updated = await tx.session.update({
         where: { id: session.id },
         data: { lastActivityAt: now, idleExpiresAt: times.idleExpiresAt },
-        select: { id: true },
       });
-      const issued = await this.issue(tx, session, now, token.id);
+      const issued = await this.issue(tx, updated, now, token.id);
       await this.audit.write(tx, {
         kind: 'rotated',
         userId: session.userId,
@@ -379,6 +413,7 @@ export class SessionsService {
     refreshRaw: string,
     tenantId: string,
     correlationId: string,
+    expected?: SessionExchangeExpectation,
   ): Promise<SessionIssuance> {
     const accessDigest = this.tokens.digest(accessRaw, 'access');
     const refreshDigest = this.tokens.digest(refreshRaw, 'refresh');
@@ -456,6 +491,14 @@ export class SessionsService {
         });
         return { status: 'replay' };
       }
+      if (expected && session.client !== expected.client)
+        return { status: 'invalid' };
+      if (
+        expected &&
+        (expected.contextVersion !== session.contextVersion ||
+          expected.tenant !== (session.tenantId ?? 'identity'))
+      )
+        return { status: 'context-mismatch' };
       const member = candidates[0];
       if (
         !currentEligible ||
@@ -472,11 +515,6 @@ export class SessionsService {
         data: { consumedAt: now },
         select: { id: true },
       });
-      const times = activityTimes(
-        now,
-        session.absoluteExpiresAt,
-        policyFor(session.client),
-      );
       const selected = await tx.session.update({
         where: { id: session.id },
         data: {
@@ -484,8 +522,6 @@ export class SessionsService {
           tenantId,
           membershipId: member.id,
           contextVersion: { increment: 1 },
-          lastActivityAt: now,
-          idleExpiresAt: times.idleExpiresAt,
         },
       });
       const issued = await this.issue(tx, selected, now, refresh.id);
@@ -516,24 +552,33 @@ export class SessionsService {
       await sessionLookup(tx);
       if (!(await this.lockUser(tx, identity.userId)))
         return { status: 'invalid' };
-      const session = await this.lockSession(tx, sessionId);
-      if (!session || session.userId !== identity.userId)
-        return { status: 'invalid' };
-      if (session.revokedAt) return { status: 'unchanged' };
-      await sessionContext(tx, session.id);
-      await tx.session.update({
-        where: { id: session.id },
-        data: { revokedAt: await this.now(tx), revocationReason: 'EXPLICIT' },
-        select: { id: true },
-      });
-      await this.audit.write(tx, {
-        kind: 'revoked',
-        userId: identity.userId,
-        sessionId,
-        correlationId,
-      });
-      return { status: 'revoked' };
+      return this.revokeIn(tx, identity, sessionId, correlationId);
     });
+  }
+
+  private async revokeIn(
+    tx: Tx,
+    identity: AuthenticatedIdentity,
+    sessionId: string,
+    correlationId: string,
+  ): Promise<{ status: 'revoked' | 'unchanged' | 'invalid' }> {
+    const session = await this.lockSession(tx, sessionId);
+    if (!session || session.userId !== identity.userId)
+      return { status: 'invalid' };
+    if (session.revokedAt) return { status: 'unchanged' };
+    await sessionContext(tx, session.id);
+    await tx.session.update({
+      where: { id: session.id },
+      data: { revokedAt: await this.now(tx), revocationReason: 'EXPLICIT' },
+      select: { id: true },
+    });
+    await this.audit.write(tx, {
+      kind: 'revoked',
+      userId: identity.userId,
+      sessionId,
+      correlationId,
+    });
+    return { status: 'revoked' };
   }
 
   async revokeAll(
@@ -546,19 +591,163 @@ export class SessionsService {
       await sessionLookup(tx);
       if (!(await this.lockUser(tx, identity.userId)))
         return { status: 'invalid', count: 0 };
-      await tx.$queryRaw`SELECT id FROM "Session" WHERE "userId"=${identity.userId}::uuid AND "revokedAt" IS NULL ORDER BY id FOR UPDATE`;
-      const result = await tx.session.updateMany({
-        where: { userId: identity.userId, revokedAt: null },
-        data: { revokedAt: await this.now(tx), revocationReason: 'REVOKE_ALL' },
+      return this.revokeAllIn(tx, identity, correlationId);
+    });
+  }
+  private async revokeAllIn(
+    tx: Tx,
+    identity: AuthenticatedIdentity,
+    correlationId: string,
+  ): Promise<{ status: 'revoked' | 'invalid'; count: number }> {
+    await tx.$queryRaw`SELECT id FROM "Session" WHERE "userId"=${identity.userId}::uuid AND "revokedAt" IS NULL ORDER BY id FOR UPDATE`;
+    const result = await tx.session.updateMany({
+      where: { userId: identity.userId, revokedAt: null },
+      data: { revokedAt: await this.now(tx), revocationReason: 'REVOKE_ALL' },
+    });
+    if (result.count)
+      await this.audit.write(tx, {
+        kind: 'revoked_all',
+        userId: identity.userId,
+        count: result.count,
+        correlationId,
       });
-      if (result.count)
-        await this.audit.write(tx, {
-          kind: 'revoked_all',
-          userId: identity.userId,
-          count: result.count,
-          correlationId,
+    return { status: 'revoked', count: result.count };
+  }
+
+  // Selectors for distributed admission only. Neither the ID nor its presence
+  // authenticates the presenter; every operation revalidates inside its own locks.
+  async locateForAdmission(
+    raw: string,
+    purpose: 'access' | 'refresh',
+  ): Promise<string | undefined> {
+    const digest = this.tokens.digest(raw, purpose);
+    if (!digest) return undefined;
+    return this.transaction(async (tx) => {
+      await sessionLookup(tx, digest);
+      const selected =
+        purpose === 'access'
+          ? await tx.accessToken.findUnique({
+              where: { digest },
+              select: { sessionId: true },
+            })
+          : await tx.refreshToken.findUnique({
+              where: { digest },
+              select: { sessionId: true },
+            });
+      return selected?.sessionId;
+    });
+  }
+  async revokeAuthenticated(
+    raw: string,
+    client: SessionClientKind,
+    correlationId: string,
+    target?: string,
+  ): Promise<'done' | 'invalid' | 'not-found'> {
+    if (!uuid.test(correlationId)) return 'invalid';
+    if (target && !uuid.test(target)) return 'not-found';
+    return this.transaction(async (tx) => {
+      const identity = await this.validateAccessIn(tx, raw, false, true);
+      if (identity.status !== 'valid') return 'invalid';
+      const session = await tx.session.findUnique({
+        where: { id: identity.sessionId },
+        select: { client: true },
+      });
+      if (session?.client !== client) return 'invalid';
+      if (target) {
+        const result = await this.revokeIn(tx, identity, target, correlationId);
+        return result.status === 'invalid' ? 'not-found' : 'done';
+      }
+      await this.revokeAllIn(tx, identity, correlationId);
+      return 'done';
+    });
+  }
+  async logoutCredentials(
+    access: string | undefined,
+    refresh: string | undefined,
+    client: SessionClientKind,
+    correlationId: string,
+  ): Promise<'done' | 'invalid'> {
+    const a = access ? this.tokens.digest(access, 'access') : undefined,
+      r = refresh ? this.tokens.digest(refresh, 'refresh') : undefined;
+    if (!uuid.test(correlationId)) return 'invalid';
+    if (!a && !r) return 'done';
+    return this.transaction(async (tx) => {
+      let accessRow: {
+        sessionId: string;
+        contextVersion: number;
+        expiresAt: Date;
+      } | null = null;
+      let refreshRow: { id: string; sessionId: string } | null = null;
+      if (a) {
+        await sessionLookup(tx, a);
+        accessRow = await tx.accessToken.findUnique({
+          where: { digest: a },
+          select: { sessionId: true, contextVersion: true, expiresAt: true },
         });
-      return { status: 'revoked', count: result.count };
+      }
+      if (r) {
+        await sessionLookup(tx, r);
+        refreshRow = await tx.refreshToken.findUnique({
+          where: { digest: r },
+          select: { id: true, sessionId: true },
+        });
+      }
+      if (
+        a &&
+        r &&
+        (!accessRow ||
+          !refreshRow ||
+          accessRow.sessionId !== refreshRow.sessionId)
+      )
+        return 'invalid';
+      const id = accessRow?.sessionId ?? refreshRow?.sessionId;
+      if (!id) return 'done';
+      await sessionContext(tx, id);
+      const located = await tx.session.findUnique({
+        where: { id },
+        select: { userId: true },
+      });
+      if (!located) return 'done';
+      const user = await this.lockUser(tx, located.userId);
+      const session = await this.lockSession(tx, id);
+      const now = await this.now(tx);
+      if (
+        !session ||
+        session.client !== client ||
+        !this.eligible(user) ||
+        !this.relevant(session, now)
+      )
+        return 'done';
+      let validProof = Boolean(
+        accessRow &&
+        accessRow.contextVersion === session.contextVersion &&
+        !isExpired(accessRow.expiresAt, now),
+      );
+      if (refreshRow) {
+        const rows = await tx.$queryRaw<
+          Array<{
+            contextVersion: number;
+            expiresAt: Date;
+            consumedAt: Date | null;
+          }>
+        >`SELECT "contextVersion","expiresAt","consumedAt" FROM "RefreshToken" WHERE id=${refreshRow.id}::uuid FOR SHARE`;
+        const token = rows[0];
+        if (
+          accessRow &&
+          token &&
+          accessRow.contextVersion !== token.contextVersion
+        )
+          return 'invalid';
+        validProof ||= Boolean(
+          token &&
+          token.contextVersion === session.contextVersion &&
+          !isExpired(token.expiresAt, now) &&
+          token.consumedAt === null,
+        );
+      }
+      if (!validProof) return 'done';
+      await this.revokeIn(tx, { userId: session.userId }, id, correlationId);
+      return 'done';
     });
   }
 }

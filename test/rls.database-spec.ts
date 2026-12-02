@@ -231,11 +231,18 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
         source: string;
       }>
     >`SELECT proname name,prosecdef definer,proconfig config,prosrc source FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='hf_security' ORDER BY proname`;
-    expect(f).toHaveLength(4);
+    expect(f).toHaveLength(7);
     expect(
-      f.every((x) => !x.definer && x.config.includes('search_path=pg_catalog')),
+      f.every(
+        (x) =>
+          x.definer === (x.name === 'find_login_user_id') &&
+          (x.config.includes('search_path=pg_catalog') ||
+            x.config.includes('search_path=pg_catalog, pg_temp')),
+      ),
     ).toBe(true);
-    expect(f.filter((x) => x.source.includes('FROM public.'))).toHaveLength(0);
+    expect(
+      f.filter((x) => x.source.includes('FROM public.')).map((x) => x.name),
+    ).toEqual(['find_login_user_id']);
   });
   it.each(['', 'not-a-uuid', '00000000-0000-0000-0000-000000000000'])(
     'denies invalid/unrelated tenant context %s',
@@ -610,7 +617,10 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
     expect(
       await denied(runtime.$queryRaw`SELECT * FROM "_prisma_migrations"`),
     ).toBe(true);
-    expect(await denied(runtime.passwordCredential.count())).toBe(true);
+    expect(await runtime.passwordCredential.count()).toBe(0);
+    await scope(async (tx) => {
+      expect(await tx.passwordCredential.count()).toBe(0);
+    });
     expect(
       await denied(
         runtime.permission.updateMany({ data: { description: 'Rejected' } }),

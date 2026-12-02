@@ -1,5 +1,9 @@
 # Password credential foundation — Task 2.3
 
+## Task 2.7 current integration
+
+Task2.7 reuses these unchanged hashing services for login and temporary isolated test fixtures. Argon2 stays outside transactions; the exact credential snapshot is locked/revalidated before atomic session/audit creation. Dummy verification covers unknown/missing/unsupported credentials. No automatic rehash persistence or public password creation/reset is added. See [AUTHENTICATION](AUTHENTICATION.md) for the approved scoped read exception.
+
 Task 2.6 denies all normal runtime PasswordCredential persistence access. These
 hashing services remain independent of persistence; guarded credential schema tests
 use the separate fixture capability. Future Auth/rehash persistence needs a reviewed

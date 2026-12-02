@@ -1,5 +1,36 @@
 # Backend testing
 
+## Authentication acceptance — Task 2.7
+
+Run npm test, npm run test:db, npm run test:redis and npm run test:auth. The last
+command is a separate real PostgreSQL plus marked Redis6381 suite using the actual
+restricted application and run-owned fixtures. It binds only127.0.0.1:3000 under
+the approved development exception and refuses conflicts. Never run the two
+Redis-dependent suites concurrently: both deliberately exercise the guarded test
+container outage. Cleanup touches only generated auth prefixes/owned records.
+
+Legacy HTTP/GraphQL foundation fixture suites override authentication only so
+synthetic error/parser/cost handlers still exercise their original contracts.
+The real auth suite uses the actual default-deny guard, mixed health/identity,
+nested resolvers, CSRF, transports, races, limits and outage recovery. Default
+offline tests still require no PostgreSQL/Redis access.
+
+After build, node scripts/database-negative-check.mjs checks actual-role tampering
+with positive controls around every rollback-only fault. Run node
+scripts/auth-indexed-credential-probe.mjs --applied-regression for actual internal
+plans on20,000 owned users against the accepted six-migration test state and
+independent restoration. It does not reapply SQL or change development. Original
+pre-migration evidence is preserved separately. No planner disabling, production
+extension or diagnostic privilege is introduced.
+
+Manual commands: node scripts/auth-fixture.mjs create, node
+scripts/auth-test-server.mjs and, after stopping that owned server, node
+scripts/auth-fixture.mjs cleanup. Passwords enter a hidden prompt/stdin, never
+arguments. The ignored manifest stores identifiers only. Full Postman/browser
+procedures are in [AUTHENTICATION](../architecture/AUTHENTICATION.md). CI retains
+original jobs and adds combined authentication/indexed-plan acceptance to the
+database job, with guarded Redis setup/cleanup and unchanged npm ci protections.
+
 ## Restricted PostgreSQL acceptance — Task 2.6
 
 Database tests load only .env.test-runtime. Normal application services use

@@ -36,10 +36,23 @@ try {
     throw new Error('Unsafe actual target');
   const adapter = {
     $queryRaw: async (strings, ...args) => {
-      if (args.length) throw new Error('Unexpected identity query parameter');
-      return (await c.query(strings.join(''))).rows;
+      const sql = strings.reduce(
+        (text, fragment, index) => text + (index ? '$' + index : '') + fragment,
+        '',
+      );
+      return (await c.query(sql, args)).rows;
     },
   };
+  async function positive() {
+    await c.query('BEGIN');
+    try {
+      await c.query('SET SESSION AUTHORIZATION hanoflow_runtime');
+      await verifyRuntimeIdentity(adapter);
+    } finally {
+      await c.query('ROLLBACK');
+    }
+  }
+  await positive();
   for (const grant of [
     'GRANT INSERT ON public."Permission" TO hanoflow_runtime',
     'GRANT UPDATE(status) ON public."User" TO hanoflow_runtime',
@@ -47,6 +60,20 @@ try {
     'GRANT SELECT(id) ON public."AuditEvent" TO hanoflow_runtime',
     'GRANT SELECT("createdAt") ON public."User" TO hanoflow_runtime',
     'GRANT INSERT(code) ON public."Permission" TO hanoflow_runtime',
+    'GRANT SELECT("passwordHash") ON public."PasswordCredential" TO PUBLIC',
+    'GRANT SELECT("passwordHash") ON public."PasswordCredential" TO hanoflow_bootstrap',
+    'GRANT UPDATE("passwordChangedAt") ON public."PasswordCredential" TO hanoflow_runtime',
+    'ALTER FUNCTION hf_security.find_login_user_id(text) OWNER TO hanoflow',
+    'ALTER FUNCTION hf_security.find_login_user_id(text) SET search_path=public',
+    'GRANT EXECUTE ON FUNCTION hf_security.find_login_user_id(text) TO PUBLIC',
+    'GRANT EXECUTE ON FUNCTION hf_security.find_login_user_id(text) TO hanoflow_test_fixture',
+    "CREATE OR REPLACE FUNCTION hf_security.find_login_user_id(p_canonical_email text) RETURNS uuid LANGUAGE sql STABLE STRICT SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS 'SELECT NULL::uuid'",
+    'ALTER FUNCTION hf_security.login_email() SECURITY DEFINER',
+    'GRANT EXECUTE ON FUNCTION hf_security.login_email() TO PUBLIC',
+    'ALTER FUNCTION hf_security.immutable_credential_user_id() SET search_path=public',
+    'ALTER POLICY user_auth_lookup_owner_select ON public."User" USING (true)',
+    'ALTER POLICY user_runtime_select ON public."User" USING (true)',
+    'ALTER TABLE public."PasswordCredential" DISABLE TRIGGER password_credential_immutable_user_id',
   ]) {
     await c.query('BEGIN');
     try {
@@ -64,6 +91,7 @@ try {
     } finally {
       await c.query('ROLLBACK');
     }
+    await positive();
   }
   let ownerRejected = false;
   try {

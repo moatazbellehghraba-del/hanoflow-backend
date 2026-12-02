@@ -11,7 +11,7 @@ export async function sessionLookup(
   tx: Tx,
   digest?: Uint8Array,
 ): Promise<void> {
-  await tx.$queryRaw`SELECT set_config('app.access_path','session',true)`;
+  await tx.$queryRaw`SELECT set_config('app.access_path','session',true),set_config('app.login_email','',true),set_config('app.login_user_id','',true)`;
   if (digest)
     await tx.$queryRaw`SELECT set_config('app.token_digest',${Buffer.from(digest).toString('hex')},true)`;
 }

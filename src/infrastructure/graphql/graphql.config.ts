@@ -38,6 +38,7 @@ export function createGraphqlOptions(
     persistedQueries: false,
     parseOptions: { maxTokens: 2000 },
     validationRules: [queryLimits],
+    fieldResolverEnhancers: ['guards'],
     context: createGraphqlContext,
     formatError: formatGraphqlError,
     plugins: [correlationPlugin],

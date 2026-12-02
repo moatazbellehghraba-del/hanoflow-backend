@@ -5,6 +5,9 @@ const redis = {
 };
 const database = {
   ...redis,
+  AUTH_PUBLIC_API_ORIGIN: 'https://localhost:3000',
+  AUTH_ALLOWED_BROWSER_ORIGINS: 'https://localhost:5173',
+  AUTH_RATE_HMAC_KEY: Buffer.alloc(32, 7).toString('base64url'),
   DATABASE_URL: 'postgresql://test:test@127.0.0.1:5432/test',
 };
 

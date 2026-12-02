@@ -1,5 +1,9 @@
 # Restricted PostgreSQL runtime and RLS — Task 2.6
 
+## Task 2.7 current integration
+
+Task2.7 adds the separately approved sixth-migration exception: one pinned SECURITY DEFINER UUID selector, narrow FORCE-RLS owner policy, bound credential SELECT/lock grants and immutable credential IDs. User email remains hidden and password modification remains prohibited. Existing roles, ownership and database ACL isolation are preserved. See [AUTHENTICATION](AUTHENTICATION.md); blanket credential-denial statements below describe the earlier baseline.
+
 ## Boundary
 
 The modular monolith retains shared tables, explicit tenant predicates, composite

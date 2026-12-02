@@ -129,27 +129,33 @@ export class AuthorizationService {
     tenantId: string,
   ): Promise<TrustedTenantContext | undefined> {
     if (!uuid.test(tenantId)) return undefined;
-    return this.transaction(async (tx) => {
-      const identity = await this.sessions.validateAccessIn(tx, raw);
-      if (
-        identity.status !== 'valid' ||
-        identity.scope !== 'TENANT' ||
-        identity.tenantId !== tenantId ||
-        !identity.membershipId
-      )
-        return undefined;
-      await tenantContext(tx, tenantId, identity.membershipId);
-      const context = Object.freeze({
-        userId: identity.userId,
-        sessionId: identity.sessionId,
-        tenantId,
-        membershipId: identity.membershipId,
-        contextVersion: identity.contextVersion,
-        permissions: await this.effective(tx, identity.membershipId, tenantId),
-      });
-      this.#contexts.set(context, { raw, context });
-      return context;
+    return this.transaction((tx) => this.resolveIn(tx, raw, tenantId));
+  }
+  async resolveIn(
+    tx: Tx,
+    raw: string,
+    tenantId: string,
+  ): Promise<TrustedTenantContext | undefined> {
+    if (!uuid.test(tenantId)) return undefined;
+    const identity = await this.sessions.validateAccessIn(tx, raw);
+    if (
+      identity.status !== 'valid' ||
+      identity.scope !== 'TENANT' ||
+      identity.tenantId !== tenantId ||
+      !identity.membershipId
+    )
+      return undefined;
+    await tenantContext(tx, tenantId, identity.membershipId);
+    const context = Object.freeze({
+      userId: identity.userId,
+      sessionId: identity.sessionId,
+      tenantId,
+      membershipId: identity.membershipId,
+      contextVersion: identity.contextVersion,
+      permissions: await this.effective(tx, identity.membershipId, tenantId),
     });
+    this.#contexts.set(context, { raw, context });
+    return context;
   }
   async resolveEffective(
     context: unknown,

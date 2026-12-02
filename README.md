@@ -1,12 +1,35 @@
 # HanoFlow backend
 
+Task 2.7 is implemented and locally accepted (2026-12-02), pending GitHub CI and
+merge. Acceptance: **496 tests/32 suites**, **85 supplemental HTTP assertions**,
+**40 preflight/security assertions**, **35 real-browser assertions, zero failures**.
+Edge 158.0.4370.45 with external playwright-core 1.65.2 verified local browser
+cookies, CSRF, CORS and the full login/refresh/logout lifecycle. Native REST,
+GraphQL, session isolation and replay verification passed. Manual fixtures are
+cleaned. See the [final report](docs/development/TASK-2.7-FINAL-AUTOMATED-REPORT.md).
+The approved duplicated CI block correction is locally validated; GitHub CI and
+merge approval remain pending.
+Production HTTPS/Secure-cookie verification, dependency advisory, hosting/proxy,
+password-screening, client coordination and operational gates remain open.
+Task 2.8 is planned; it has not started. Earlier task descriptions are history.
+
+Task2.7 adds opaque-session authentication, guarded REST/GraphQL identity,
+browser/native transports, CSRF/CORS and distributed admission controls.
+See [contracts, configuration and manual acceptance](docs/architecture/AUTHENTICATION.md)
+and the [implementation report](docs/development/TASK-2.7-REPORT.md). Nest requires
+validated AUTH_* settings in ignored runtime configuration and migration six.
+Follow the test-first gate; do not bypass the verifier against an older database.
+No permanent users are seeded. Production deployment remains blocked by existing
+dependency/hosting gates. Earlier sections retain foundation history; current
+authentication supersedes their statements that public authentication is planned.
+
 Task 2.6 adds restricted PostgreSQL runtime credentials, transaction-local RLS on
 all twelve application models, immutable User/Tenant identifiers and separate
 migration/bootstrap/fixture access. Nest loads **.env.runtime**; the original .env
 is reserved for Compose/admin tooling. Follow the [current security setup and
 commands](docs/architecture/RLS.md) before starting an unprovisioned installation.
-Never run Nest using the administration or migration URL. Public authentication
-and production deployment remain unavailable.
+Never run Nest using the administration or migration URL. Production deployment
+remains restricted; Task 2.7 supplies local authentication as described above.
 
 A standalone NestJS modular monolith for HanoLink's planned multi-tenant delivery management platform. The application foundation, PostgreSQL/Prisma infrastructure and hybrid GraphQL/REST API infrastructure are implemented. Redis connectivity/readiness and BullMQ queue/worker infrastructure are implemented without production queue or worker registration. Task 2.2 adds User, Tenant, Membership and minimum AuditEvent persistence only. Public authentication/authorization endpoints, onboarding workflows and business operations are not implemented. See [identity architecture](docs/architecture/IDENTITY.md).
 

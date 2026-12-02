@@ -1,0 +1,1390 @@
+{
+  "startedAt": "2026-12-01T23:03:06.230Z",
+  "verificationOnly": true,
+  "commands": [
+    {
+      "name": "read-only security catalog",
+      "exitCode": 0,
+      "wallMs": 426
+    }
+  ],
+  "checks": [
+    {
+      "label": "feature branch identity",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "three infrastructure services healthy",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted roles unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted memberships unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted databaseAcl unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted tables unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted grants unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted fixtureDevelopmentConnect unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted schemas unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted constraints unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted defaultPrivileges unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted functions unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted triggers unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted policies unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted columnGrants unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted migrations unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: six finished migrations",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: actual runtime login",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: source-pinned runtime contract",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted roles unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted memberships unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted databaseAcl unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted tables unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted grants unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted fixtureDevelopmentConnect unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted schemas unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted constraints unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted defaultPrivileges unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted functions unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted triggers unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted policies unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted columnGrants unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted migrations unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: six finished migrations",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: actual runtime login",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: source-pinned runtime contract",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "fixture new development connection rejected",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "marked isolated Redis target",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "isolated Redis marker",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "actual isolated fixture identity",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "A: fresh IDENTITY context",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: wrong version 409",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: version mismatch no session mutation",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: version mismatch no session mutation: refresh remains unconsumed",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: wrong expected tenant 409",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: tenant mismatch no session mutation",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: tenant mismatch no session mutation: refresh remains unconsumed",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: correct selection after rejection",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: session ID preserved",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: context increments exactly once",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "A: idle absolute lastActivity unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "access expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "A: selected tenant and exact OWNER ceiling",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "B: own session list includes two excludes foreign",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "B: unknown or foreign safe404",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "B: unknown or foreign safe404",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "B: own revoke204",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "access expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "refresh expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "B: unrelated sessions remain unrevoked",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "C: two independently active sessions",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "C: logout-all204",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "access expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "refresh expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "C: REVOKE_ALL durable",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "access expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "refresh expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "C: REVOKE_ALL durable",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "refresh expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "refresh expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "D: rotation preserves session",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "refresh expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "D: durable whole-session replay revocation",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "access expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "refresh expected 401",
+      "expected": "401",
+      "actual": "401",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "refresh expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "fresh native login",
+      "expected": "200 issued",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "E: only own membership",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "E: only own membership",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "E: foreign tenant denied",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "E: unauthorized selection no mutation",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "E: unauthorized selection no mutation: refresh remains unconsumed",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "E: foreign session no mutation",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "E: own selection still usable",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "access expected 200",
+      "expected": "200",
+      "actual": "200",
+      "passed": true
+    },
+    {
+      "label": "E: no foreign tenant in DTO",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "F: public GraphQL health",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "F: mixed public query does not authorize identity",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "F: authenticated identity and membership with tenant",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "F: GraphQL exact OWNER permissions",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: HTTP browser login200",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: browser JSON excludes credentials",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: HttpOnly Lax host-only development cookie attributes",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: allowed exact CORS origin and credentials",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: HTTP browser cookie authentication",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: CSRF rejection403",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: exact origin rejection403 and no CORS grant",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: browser refresh after rejected requests",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: rotated browser cookie usable and no-store",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: mixed native browser transport rejected400",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: browser logout204 and matching cleanup attributes",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: logged-out browser access rejected401",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "G: logged-out browser refresh rejected401",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    }
+  ],
+  "manualServer": {
+    "originalPid": 14468,
+    "stopApproved": true,
+    "stopped": true,
+    "restoredPid": 20688,
+    "restoredHealthy": true
+  },
+  "browser": {
+    "status": "passed",
+    "verifiedOn": "2026-12-02",
+    "realBrowser": true,
+    "browser": "Microsoft Edge",
+    "version": "158.0.4370.45",
+    "driver": "playwright-core",
+    "driverVersion": "1.65.2",
+    "standaloneOutsideRepository": true,
+    "isolatedContext": true,
+    "headless": true,
+    "browserFlowAssertions": 28,
+    "cookieStorageAssertions": 7,
+    "passedAssertions": 35,
+    "failedAssertions": 0,
+    "productionHttpsVerified": false,
+    "source": "Sanitized browser execution output reviewed and locally accepted by owner"
+  },
+  "preservation": {
+    "runOwnedAccountsCleaned": 9,
+    "runOwnedRedisPrefixCleaned": true,
+    "manualManifestByteIdentical": true,
+    "existingRowsByteIdentical": true,
+    "containerIdentitiesVolumesBindingsPreserved": true
+  },
+  "initialCounts": {
+    "hanoflow": {
+      "User": 0,
+      "Tenant": 0,
+      "Membership": 0,
+      "AuditEvent": 0,
+      "PasswordCredential": 0,
+      "Session": 0,
+      "AccessToken": 0,
+      "RefreshToken": 0,
+      "Role": 0,
+      "Permission": 5,
+      "MembershipRole": 0,
+      "RolePermission": 0,
+      "_prisma_migrations": 6
+    },
+    "hanoflow_test": {
+      "User": 2,
+      "Tenant": 2,
+      "Membership": 2,
+      "AuditEvent": 13,
+      "PasswordCredential": 2,
+      "Session": 7,
+      "AccessToken": 10,
+      "RefreshToken": 10,
+      "Role": 2,
+      "Permission": 5,
+      "MembershipRole": 2,
+      "RolePermission": 10,
+      "_prisma_migrations": 7
+    }
+  },
+  "retainedCompletedQualityGate": [
+    {
+      "name": "read-only security catalog",
+      "exitCode": 0,
+      "wallMs": 369
+    },
+    {
+      "name": "npm run test:db",
+      "exitCode": 0,
+      "wallMs": 59183,
+      "tests": 181,
+      "testTotal": 181,
+      "suites": 7,
+      "suiteTotal": 7,
+      "jestSeconds": 57.084
+    },
+    {
+      "name": "npm run test:redis",
+      "exitCode": 0,
+      "wallMs": 75437,
+      "tests": 11,
+      "testTotal": 11,
+      "suites": 1,
+      "suiteTotal": 1,
+      "jestSeconds": 72.574
+    },
+    {
+      "name": "npm run test:auth",
+      "exitCode": 0,
+      "wallMs": 56014,
+      "tests": 30,
+      "testTotal": 30,
+      "suites": 1,
+      "suiteTotal": 1,
+      "jestSeconds": 53.789
+    },
+    {
+      "name": "runtime verifier negative checks",
+      "exitCode": 0,
+      "wallMs": 2616
+    },
+    {
+      "name": "controlled bootstrap checks",
+      "exitCode": 0,
+      "wallMs": 1932
+    },
+    {
+      "name": "compiled runtime smoke",
+      "exitCode": 0,
+      "wallMs": 11801
+    }
+  ],
+  "completedChecks": true,
+  "changedExistingFiles": [],
+  "finishedAt": "2026-12-01T23:03:27.235Z",
+  "passed": true,
+  "qualitySummary": {
+    "format": "passed",
+    "eslint": "passed",
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "offline": {
+      "jestSeconds": 64.674,
+      "tests": 274,
+      "suites": 23
+    },
+    "postgresql": {
+      "jestSeconds": 57.084,
+      "tests": 181,
+      "suites": 7
+    },
+    "redis": {
+      "jestSeconds": 72.574,
+      "tests": 11,
+      "suites": 1
+    },
+    "authentication": {
+      "jestSeconds": 53.789,
+      "tests": 30,
+      "suites": 1
+    },
+    "totalTests": 496,
+    "totalSuites": 32,
+    "supplementalHttpAssertions": 85,
+    "preflightAndSecurityAssertions": 40,
+    "realBrowser": "35 assertions passed; zero failed",
+    "productionImplementationChanged": false
+  },
+  "historicalBrowserAttempt": {
+    "status": "unavailable",
+    "reason": "Browser bridge unavailable; desktop app approval timed out; no real-browser pass claimed"
+  },
+  "finalization": {
+    "localAcceptanceApproved": true,
+    "acceptedOn": "2026-12-02",
+    "githubCi": "Local duplicate block corrected and validated; hosted Actions and merge pending",
+    "merged": false,
+    "cleanup": {
+      "verifiedAt": "2026-12-02T11:57:23.033Z",
+      "command": "node scripts/auth-fixture.mjs cleanup",
+      "guardedCleanupPassed": true,
+      "manualManifestVerifiedIgnored": true,
+      "actualDatabaseTargetsVerified": true,
+      "sixMigrationChecksumsBothVerified": true,
+      "ownedRowsRemoved": {
+        "User": 2,
+        "Tenant": 2,
+        "Membership": 2,
+        "AuditEvent": 13,
+        "PasswordCredential": 2,
+        "Session": 7,
+        "AccessToken": 10,
+        "RefreshToken": 10,
+        "Role": 2,
+        "Permission": 0,
+        "MembershipRole": 2,
+        "RolePermission": 10,
+        "_prisma_migrations": 0
+      },
+      "remainingOwnedRows": 0,
+      "unrelatedRowsPreserved": true,
+      "developmentRowsAndHistoryPreserved": true,
+      "manifestRemovedByUtility": true
+    },
+    "repositoryAudit": {
+      "verifiedAt": "2026-12-02T12:01:23.610Z",
+      "branch": "feature/authentication-api",
+      "head": "7cd0a9e496067a74a1daf863d080e8819e9fa008",
+      "stagedFiles": [],
+      "dependencySectionsUnchanged": true,
+      "lockfileUnchanged": true,
+      "historicalMigrationChanges": [],
+      "trackedEnvironmentFiles": [],
+      "secretFindings": [],
+      "forbiddenRepositoryArtifacts": [],
+      "implementationFilesModifiedSinceGate": [],
+      "implementationEvidence": "Modification times and session continuity; fresh hashes for subsequent reviews",
+      "implementationDigests": {
+        ".github/workflows/ci.yml": "afee319c5899e2546b6f79e9d323baad7a8c71163f069b304688d9d031fc8746",
+        "jest.auth.config.mjs": "26d5ca31a68592a251e4209eb3e9b0b16a53bd4407509169544e1258ef1607ee",
+        "package.json": "0bf053fdd053a1fb9992af96e0fc871493f26b528de5f46e4382009d57e9a9c3",
+        "prisma/migrations/20261127220000_authentication_credential_access/migration.sql": "4195005e74266e1c8dcba92dbdcce8c45623be39e0f23d7b4f88fe901bca74a9",
+        "scripts/auth-ci-prepare.mjs": "baa26d7fc91d1c7eb8bd074b4cddfdbbf20c0fa42b65eed1247391ec061bb11c",
+        "scripts/auth-credential-probe.mjs": "1d42454b6489fd7fda8d940762fed0e7bf1f1da69162bafdbf6b76efe1379db8",
+        "scripts/auth-fixture.mjs": "0da99de1b673d5fe8674f38df4221963d27ab7fa5d097d5b3ade5e5ed4600342",
+        "scripts/auth-indexed-credential-probe.mjs": "9f278c0785adb5b987987f7ea7bcc3f38895abb2fe8c89c973cf6b5b4d765cad",
+        "scripts/auth-security-verify.mjs": "0d6fb88cb3a61143906dd7132d0627fda1117c52297ee3b3eb3ba132cf2b1c7e",
+        "scripts/auth-test-server.mjs": "cb9996d65a13291c8b9274c678cdb160cda050e8f7d4393fe48620f7fda496a4",
+        "scripts/database-negative-check.mjs": "e3146deaa8f05cd77761799908a4d3ef3e5c55809ecad4845dd70e527ab63a01",
+        "scripts/runtime-smoke.mjs": "b98a2a211746903d0d8a7d8b110f34a78487245ec9ae04d0da821a416808177d",
+        "src/app.module.ts": "d29464a3b6ddda8c0a6730c7814fe6bc5747daa1befaf41eb976a3f7202bd86d",
+        "src/common/filters/http-exception.filter.ts": "7fce5ff5db174b58e7619aa30cab581ef05998131dc9a8038d08b72a491acac9",
+        "src/common/http/request-metadata.ts": "700d9e13d4b50b3ed3da66e67ee9e5387d31ba631db1c5757df1233197bd91f4",
+        "src/common/http/safe-request-path.ts": "e83ba610dd989c06eaaf9f689f6c3b83bac58173df6f282d1d32c44f62776145",
+        "src/config/auth.config.spec.ts": "9b087042f7f66fb367a0266bda8105b57604028641d3a823b4ab150fab0a2106",
+        "src/config/auth.config.ts": "6e8630d45b3b1b3f7b10a01144ecd9315551aebcb9a71c1136f1ede023e18c57",
+        "src/config/environment.spec.ts": "f58b3d2f3a4dfea87a648558b4a32df689b97451e85d728e85b890f4f736c7d7",
+        "src/config/environment.ts": "041604cea964ae90264534205e62da4163ea6e8e26d04304be9d6cd0a2ed3e63",
+        "src/config/setup-application.ts": "cdfc07559354398122aea549e473eaa8ce9c07684022747290307eaa6ba26e50",
+        "src/infrastructure/database/auth-lookup-contract.ts": "212e8f575111d70e80ee7f226105290807421d08e72178d5b699124ee3765b91",
+        "src/infrastructure/database/auth-lookup-manifest.ts": "8c216be079f5be15299e285fa378dfc63e61f4271238864d2aadd00b0abde4ec",
+        "src/infrastructure/database/database-context.ts": "a29638539d11c7015dc83f89f0e61fb8d48eb0a899c14c7e9e9726e08393e1a4",
+        "src/infrastructure/database/runtime-identity.ts": "37182314e74cf8675d82be371bb2f0408d4be349f6d75a1864c3b65f9ab21434",
+        "src/infrastructure/graphql/graphql-errors.ts": "bb6403503196f2b7010886135eee45da2e8e32de968243faa57bfa716e8c4aea",
+        "src/infrastructure/graphql/graphql.config.ts": "6184c70cffc0fdcd6a76ff5f5505a68ce6c2ab5b6b85adb7e9eb8dbf1136d461",
+        "src/infrastructure/redis/auth-rate.service.spec.ts": "50a3388e3539b12cf12f18eae16137d05612690d4cd3b6eb00f79355eef15e43",
+        "src/infrastructure/redis/auth-rate.service.ts": "babb1f3ba1faa057a2d39376dbbce3d54b51c370c900a905206c7df74a2cf9ef",
+        "src/main.ts": "e9a9a1587739fa061377a00177d201a59b0d3595976b64494260a96f88c812d0",
+        "src/modules/auth/auth-transport.service.spec.ts": "a1a108866cd955c948e6497109b639c60f8f9d815fa8339de7bcd5e8675b1d3a",
+        "src/modules/auth/auth-transport.service.ts": "e4b896bdb30dd95e92d3dd39944464bb66703155d0bcdab419f3ae1b7ed23d83",
+        "src/modules/auth/auth.controller.ts": "6b532c2c3d90d89906b19ee15faa0ce1d5727a1eabe7af2ea82cd01ddf438282",
+        "src/modules/auth/auth.guard.ts": "1cc9e20780f1ea32ab20bc3ddcbf80bae5363ab3920831c4d3927ad3fb691dc1",
+        "src/modules/auth/auth.module.ts": "d209839be0cf8cbd35aa9a831c055d7ba81ff824ae5dc891a085e5214dd3e46b",
+        "src/modules/auth/auth.resolver.ts": "4fd3238d9a27b28f14b3e1832c31ee0d9ad93443874fd4b17a5246338d2c0584",
+        "src/modules/auth/auth.service.ts": "d4304234d9131d7698ceb2d980f1719021d9477ffd98aaa729b22538515d3ed3",
+        "src/modules/authorization/authorization.service.ts": "022b7026215393d9978a7493ae6e1949b42805e7d13f2ec1d6c0dec504aa728f",
+        "src/modules/sessions/sessions.service.ts": "768a32146bed3b3d4bb9a54e591ffd17161c9fbf7967deb88f8c9add53709532",
+        "test/auth-lookup.database-spec.ts": "898ddb4e2bc0245db416cd99513b38a789c1c9c16241b8f6a1c7e9f7a41ae0d7",
+        "test/authentication.auth-spec.ts": "82989813cd043af86cfa2395a8aaae26469ed8f3efb3b91c4aafc9bfe41c7083",
+        "test/database.database-spec.ts": "76024b04a0af2586b55f05fb7a1e75b68c493b7ddffcc3f8ff10d46a3eba73d4",
+        "test/graphql.e2e-spec.ts": "ed6dfce73a94d388717ed1e0c16bc1b5cf7c709b01de99d5cfd9c967eb72f29c",
+        "test/health.e2e-spec.ts": "c232be68ebbfee9f2a4aa2783f7a471de7373bfecc62da81cfddd57e93ad6d4d",
+        "test/identity.database-spec.ts": "c7e70246d7e457d32f4994327a295b92ca984a67e34d957e2a3d35ac5b00ce80",
+        "test/queues.redis-spec.ts": "a30af76ce1a0cce777218695463421c84757b8c2d25fae81f7b978c00fd3c299",
+        "test/rls.database-spec.ts": "0823a9293009e9038e44f06f6e8ae1ffc5131bc8a1b8395df317be2380fc0b72",
+        "test/setup-auth-env.ts": "d1ed2b88e9b4ce97a2412c61b6a44ab5d3c7e33357d7d75f6bcc3ce7df329e5a",
+        "test/setup-env.ts": "0a0baf618463ae8427263b89366cb519a149889abddb0620b35108cbcfb3bea7",
+        "test/setup-redis-env.ts": "183f5daa16989105695c05460112538357d76bee452e551ce6bf0bf8a779f868"
+      },
+      "duplicateWorkflowStepIds": ["auth_redis"],
+      "manualManifestRemoved": true,
+      "inventory": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "status": "modified"
+        },
+        {
+          "path": "AGENTS.md",
+          "status": "modified"
+        },
+        {
+          "path": "PROJECT_ROADMAP.md",
+          "status": "new"
+        },
+        {
+          "path": "README.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/API.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/AUTHENTICATION.md",
+          "status": "new"
+        },
+        {
+          "path": "docs/architecture/AUTHORIZATION.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/DATABASE.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/IDENTITY.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/OVERVIEW.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/PASSWORDS.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/REDIS.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/RLS.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/architecture/SESSIONS.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/development/PROGRESS.md",
+          "status": "modified"
+        },
+        {
+          "path": "docs/development/TASK-2.7-ACCEPTANCE.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-APPLIED-LOOKUP-REGRESSION.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-AUTH-MEASUREMENTS.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-CREDENTIAL-CANDIDATE.sql",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-CREDENTIAL-PROBE.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-FINAL-AUTOMATED-ACCEPTANCE.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-FINAL-AUTOMATED-CATALOG.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-FINAL-AUTOMATED-PREFLIGHT-ATTEMPT.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-FINAL-AUTOMATED-QUALITY-GATE.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-FINAL-AUTOMATED-REPORT.md",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-INDEXED-CREDENTIAL-CANDIDATE.sql",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-INDEXED-CREDENTIAL-PROBE.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-LOOKUP-EXCEPTION-DESIGN.md",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-MANUAL-TOOL-SMOKE.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-PRE-DEVELOPMENT.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-REPORT.md",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-RESUME-PREFLIGHT.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TASK-2.7-VERIFICATION.json",
+          "status": "new"
+        },
+        {
+          "path": "docs/development/TESTING.md",
+          "status": "modified"
+        },
+        {
+          "path": "jest.auth.config.mjs",
+          "status": "new"
+        },
+        {
+          "path": "package.json",
+          "status": "modified"
+        },
+        {
+          "path": "prisma/migrations/20261127220000_authentication_credential_access/migration.sql",
+          "status": "new"
+        },
+        {
+          "path": "scripts/auth-ci-prepare.mjs",
+          "status": "new"
+        },
+        {
+          "path": "scripts/auth-credential-probe.mjs",
+          "status": "new"
+        },
+        {
+          "path": "scripts/auth-fixture.mjs",
+          "status": "new"
+        },
+        {
+          "path": "scripts/auth-indexed-credential-probe.mjs",
+          "status": "new"
+        },
+        {
+          "path": "scripts/auth-security-verify.mjs",
+          "status": "new"
+        },
+        {
+          "path": "scripts/auth-test-server.mjs",
+          "status": "new"
+        },
+        {
+          "path": "scripts/database-negative-check.mjs",
+          "status": "modified"
+        },
+        {
+          "path": "scripts/runtime-smoke.mjs",
+          "status": "modified"
+        },
+        {
+          "path": "src/app.module.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/common/filters/http-exception.filter.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/common/http/request-metadata.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/common/http/safe-request-path.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/config/auth.config.spec.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/config/auth.config.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/config/environment.spec.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/config/environment.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/config/setup-application.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/infrastructure/database/auth-lookup-contract.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/infrastructure/database/auth-lookup-manifest.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/infrastructure/database/database-context.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/infrastructure/database/runtime-identity.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/infrastructure/graphql/graphql-errors.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/infrastructure/graphql/graphql.config.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/infrastructure/redis/auth-rate.service.spec.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/infrastructure/redis/auth-rate.service.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/main.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/modules/auth/auth-transport.service.spec.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/modules/auth/auth-transport.service.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/modules/auth/auth.controller.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/modules/auth/auth.guard.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/modules/auth/auth.module.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/modules/auth/auth.resolver.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/modules/auth/auth.service.ts",
+          "status": "new"
+        },
+        {
+          "path": "src/modules/authorization/authorization.service.ts",
+          "status": "modified"
+        },
+        {
+          "path": "src/modules/sessions/sessions.service.ts",
+          "status": "modified"
+        },
+        {
+          "path": "test/auth-lookup.database-spec.ts",
+          "status": "new"
+        },
+        {
+          "path": "test/authentication.auth-spec.ts",
+          "status": "new"
+        },
+        {
+          "path": "test/database.database-spec.ts",
+          "status": "modified"
+        },
+        {
+          "path": "test/graphql.e2e-spec.ts",
+          "status": "modified"
+        },
+        {
+          "path": "test/health.e2e-spec.ts",
+          "status": "modified"
+        },
+        {
+          "path": "test/identity.database-spec.ts",
+          "status": "modified"
+        },
+        {
+          "path": "test/queues.redis-spec.ts",
+          "status": "modified"
+        },
+        {
+          "path": "test/rls.database-spec.ts",
+          "status": "modified"
+        },
+        {
+          "path": "test/setup-auth-env.ts",
+          "status": "new"
+        },
+        {
+          "path": "test/setup-env.ts",
+          "status": "modified"
+        },
+        {
+          "path": "test/setup-redis-env.ts",
+          "status": "modified"
+        }
+      ]
+    },
+    "task28Started": false
+  },
+  "ciCorrection": {
+    "verifiedAt": "2026-12-02T12:08:57.815165+00:00",
+    "blocksByteIdenticalBefore": true,
+    "blocksStructurallyIdenticalBefore": true,
+    "removedOnlySecondBlock": true,
+    "removedLines": 12,
+    "beforeDatabaseSteps": 20,
+    "afterDatabaseSteps": 15,
+    "beforeTotalSteps": 34,
+    "afterTotalSteps": 29,
+    "beforeAuthBlockCount": 2,
+    "afterAuthBlockCount": 1,
+    "duplicateKeyAwareYaml": "PyYAML 6.0.3 StrictLoader; duplicate-key negative control passed; on parsed as string",
+    "mappingKeysUnique": true,
+    "stepIdsUnique": true,
+    "jsonSchemaValidator": "jsonschema 4.25.1",
+    "workflowSchema": "https://json.schemastore.org/github-workflow.json",
+    "workflowSchemaSha256": "dc7058e3ec7d8bd25530d63120544f2b0b8331c0ca34db0ec0850fe8e8aa5560",
+    "workflowSchemaPassed": true,
+    "jobs": ["checks", "database", "redis"],
+    "crossReferencesVerified": 2,
+    "allOtherWorkflowContentUnchanged": true,
+    "postgresServiceHealthEnvPortsUnchanged": true,
+    "testCommandsPreserved": true,
+    "noNewSecretsOrCredentials": true,
+    "existingSyntheticCiPasswordUnchanged": true,
+    "actionlintAvailable": false,
+    "hostedActionsExecuted": false,
+    "ciSha256": "1b617439a90841dfc6d887e193c49995b421e138d5a73673a44fadccbd6f44ec",
+    "changedImplementationPaths": [".github/workflows/ci.yml"],
+    "applicationFilesUnchanged": true,
+    "localMergeBlockerResolved": true,
+    "gitIntegrationApproved": false,
+    "rootCause": "Duplicated identical block; exact insertion mechanism not independently established"
+  }
+}

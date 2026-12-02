@@ -1,0 +1,72 @@
+{
+  "accepted": true,
+  "steps": [
+    {
+      "exitCode": 0,
+      "command": "npm run format:check",
+      "durationMs": 3965
+    },
+    {
+      "exitCode": 0,
+      "command": "npm test",
+      "durationMs": 17731
+    },
+    {
+      "exitCode": 0,
+      "command": "npm run test:db",
+      "durationMs": 45909
+    },
+    {
+      "exitCode": 0,
+      "command": "npm run test:redis",
+      "durationMs": 70698
+    },
+    {
+      "exitCode": 0,
+      "command": "npm run test:auth",
+      "durationMs": 47169
+    },
+    {
+      "exitCode": 0,
+      "command": "node scripts/database-negative-check.mjs",
+      "durationMs": 2449
+    },
+    {
+      "exitCode": 0,
+      "command": "node scripts/database-bootstrap-check.mjs",
+      "durationMs": 2175
+    },
+    {
+      "exitCode": 0,
+      "command": "node scripts/auth-indexed-credential-probe.mjs --applied-regression",
+      "durationMs": 2731
+    }
+  ],
+  "verifiedAt": "2026-12-01T19:57:19.7344560Z",
+  "staticChecksPreviouslyPassed": [
+    "db:validate",
+    "db:generate",
+    "typecheck",
+    "lint",
+    "build"
+  ],
+  "finalSupplement": {
+    "reason": "Final native login/refresh bearer rejection and non-consumption regression",
+    "authentication": {
+      "jestDurationSeconds": 55.209,
+      "exitCode": 0,
+      "tests": 30,
+      "suites": 1
+    },
+    "retainedGateCounts": {
+      "postgresql": 181,
+      "offline": 274,
+      "redis": 11
+    },
+    "finalTotal": 496,
+    "finalSuiteTotal": 32,
+    "typecheck": 0,
+    "lint": 0,
+    "build": 0
+  }
+}

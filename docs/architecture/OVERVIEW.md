@@ -1,5 +1,9 @@
 # Backend architecture
 
+## Task 2.7 current integration
+
+Task2.7 adds non-global AuthModule orchestration using Identity, Sessions, Authorization, Audit and the restricted singleton database adapter. One private Redis admission connection is separate from probes/queues. No model, privileged application client or microservice is introduced. See [AUTHENTICATION](AUTHENTICATION.md).
+
 Task 2.6 adds restricted PostgreSQL identities, separate credential-loading paths,
 transaction-local RLS and a separate provisioning context. The application remains
 one modular monolith with one restricted pool. See [RLS architecture](RLS.md) for
