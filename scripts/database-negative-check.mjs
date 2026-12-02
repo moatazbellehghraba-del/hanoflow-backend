@@ -74,6 +74,12 @@ try {
     'ALTER POLICY user_auth_lookup_owner_select ON public."User" USING (true)',
     'ALTER POLICY user_runtime_select ON public."User" USING (true)',
     'ALTER TABLE public."PasswordCredential" DISABLE TRIGGER password_credential_immutable_user_id',
+    'GRANT SELECT ON public."TenantInvitation" TO hanoflow_runtime',
+    'GRANT SELECT ("tokenDigest") ON public."TenantInvitation" TO PUBLIC',
+    'GRANT DELETE ON public."TenantInvitation" TO hanoflow_test_fixture',
+    'CREATE POLICY unexpected_invitation ON public."TenantInvitation" FOR SELECT TO hanoflow_runtime USING (true)',
+    'ALTER POLICY fixture_test_only ON public."TenantInvitation" USING (true)',
+    'ALTER TABLE public."TenantInvitation" DISABLE TRIGGER tenant_invitation_lifecycle',
   ]) {
     await c.query('BEGIN');
     try {

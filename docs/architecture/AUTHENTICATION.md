@@ -1,7 +1,7 @@
 # Authentication foundation — Task 2.7
 
-Implemented and locally accepted on 2026-12-02; GitHub CI/merge pending. Accepted
-evidence: 496 tests/32 suites, 85 supplemental HTTP, 40 preflight/security and
+Merged through PR #6 on 2026-12-02 after successful hosted CI. Final local baseline
+is 497 tests in 32 suites. Earlier acceptance includes 85 supplemental HTTP, 40 preflight/security and
 35 real-browser assertions, zero browser failures. Edge 158.0.4370.45 was driven
 in a real isolated headless context by standalone playwright-core 1.65.2 outside
 the repository. Actual cookie storage, HttpOnly/Lax/root/host-only attributes,

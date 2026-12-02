@@ -1,5 +1,82 @@
 # Development progress
 
+## Task 2.8.3A provisioning capability design — 2026-12-02
+
+The owner locally accepted Task 2.8.2 at 521 tests across 33 suites. Hosted
+CI and merge remain pending. Task 2.8.3A records the proposed statement,
+proof, RLS and transaction boundaries for pending creation and first-owner
+activation. The recommended 2.8.3B slice exercises both operations through
+the existing isolated fixture identity and grants no production capability.
+The owner approved the design for strictly test-only implementation on
+2026-12-02. Preserve proof isolation and exact binding, actual fixture
+database and login verification, production module isolation and existing
+role-provisioning behavior. Production capability approval remains open.
+Task 2.8.3B awaits a separate instruction to start.
+[Capability design](../architecture/ONBOARDING.md#task-283a-secure-provisioning-capability)
+
+## Task 2.8.2 invitation persistence — 2026-12-02
+
+Implemented and locally verified on `feature/tenant-onboarding` at base
+`e81956b`. Task 2.8.1 architecture is approved. Migration
+`20261202140000_tenant_invitation_foundation` has SHA-256
+`cdd7a69e5c4d2a06061ef52e7fca0269f54173aa833f33e45a8ba3f5a6b6e3e5`.
+The migration adds one migrator-owned ENABLE/FORCE RLS table with no
+runtime or bootstrap privileges. The guarded fixture grants SELECT, INSERT
+and UPDATE on the exact test database. The runtime verifier pins the new
+ownership, policy, privilege and lifecycle-trigger expectations and rejects
+unexpected access. All six historical SQL files retain their checksums.
+
+The exact CI bootstrap deployed migrations 1–4 as the administrator and
+5–7 as the restricted migrator on a fresh PostgreSQL 18.7 cluster. All seven
+ledger rows were finished and checksum-matched. Redeployment was a no-op.
+A separate representative six-migration database upgraded as the same
+restricted role. Its synthetic owner workspace and all twelve prior
+table snapshots were identical after the upgrade. Before fixture
+provisioning the new table had zero policies. Prisma schema diff detected no
+drift on either path. A third cluster confirmed refusal of unexpected
+roles, credential files, nonempty targets and partial-state retries after the
+second database failed during preparation.
+
+**521 tests passed in 33 suites.** This includes 274 offline/HTTP, 206 real
+PostgreSQL, 30 authentication and 11 Redis tests. The 24 new invitation
+tests also passed on the upgrade path. The privilege verifier rejected 26
+injected faults and the administrator login. The applied indexed login probe
+passed all 12 selective cases and verified rollback. Prisma validation and
+generation, production build, lint, typecheck, formatting and whitespace
+checks passed. Verification used an isolated Linux runner and a marked
+Redis service on its private loopback. The local Redis lifecycle harness
+adapted only its private container namespace and retained real outage and
+restart checks. Hosted CI and merge remain pending for Task 2.8.2.
+
+Removed the disposable runner, three PostgreSQL clusters, marked Redis
+container and volume, network, Node image and scratch files. The existing
+PostgreSQL and both Redis services retained their container IDs, start times,
+mounts and healthy states. The lockfile install was limited to the approved
+disposable runner.
+
+The `INITIAL_OWNER` enum value and pending uniqueness index are present.
+Production rows of that kind are blocked until Task 2.11 supplies a typed,
+auditable platform issuer. The next review is the exact least-privilege
+provisioning and activation matrix for Task 2.8.3. No onboarding endpoint,
+credential exchange, delivery or privileged onboarding capability is exposed.
+[Onboarding architecture and implementation boundary](../architecture/ONBOARDING.md)
+
+## Task 2.8.1 onboarding architecture — 2026-12-02
+
+Verified `feature/tenant-onboarding` started clean at `e81956b`, matching
+local and live main. PR #6 merged both authentication and the fresh CI bootstrap
+correction after successful `checks`, `database` and `redis` jobs on `a185010`.
+The final recorded baseline is 497 tests across 32 suites.
+[PR #6](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/6) · [Backend CI run](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/46887571853)
+
+The proposed architecture covers company registration, controlled initial owners,
+tenant invitations, scoped persistence, transaction ordering and both database
+acceptance paths. Live registration depends on Tasks 2.9 and 2.10. Platform
+onboarding depends on Task 2.11. The next gate is owner approval of the proposal
+and the exact scope for 2.8.2. The checkpoints below retain their historical
+status.
+[Architecture proposal](../architecture/ONBOARDING.md)
+
 ## Task 2.7 fresh CI bootstrap correction — 2026-12-02
 
 The CI administrator now deploys the four pinned historical migrations to both

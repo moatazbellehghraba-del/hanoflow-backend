@@ -1,5 +1,16 @@
 # Restricted PostgreSQL runtime and RLS — Task 2.6
 
+## Task 2.8.2 invitation persistence
+
+`TenantInvitation` is the thirteenth ENABLE/FORCE RLS table and is owned by
+`hanoflow_migrator`. The migration installs no policies and no runtime grants.
+The guarded fixture tool adds a policy only on `hanoflow_test` together with
+SELECT, INSERT and UPDATE for `hanoflow_test_fixture`. The verifier rejects
+unexpected table or column ACLs, unexpected policies and a missing or disabled
+lifecycle trigger. That trigger uses SECURITY INVOKER. The existing login
+selector remains the sole approved SECURITY DEFINER.
+[Onboarding persistence boundary](ONBOARDING.md)
+
 ## Task 2.7 current integration
 
 Task2.7 adds the separately approved sixth-migration exception: one pinned SECURITY DEFINER UUID selector, narrow FORCE-RLS owner policy, bound credential SELECT/lock grants and immutable credential IDs. User email remains hidden and password modification remains prohibited. Existing roles, ownership and database ACL isolation are preserved. See [AUTHENTICATION](AUTHENTICATION.md); blanket credential-denial statements below describe the earlier baseline.

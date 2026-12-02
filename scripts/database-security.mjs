@@ -176,8 +176,25 @@ async function harden(c, name) {
   }
 }
 
+async function invitationFixtures(test) {
+  await test.query(
+    `CREATE POLICY fixture_test_only ON public."TenantInvitation" FOR ALL TO hanoflow_test_fixture
+       USING (current_database()='hanoflow_test') WITH CHECK (current_database()='hanoflow_test')`,
+  );
+  await test.query(
+    'GRANT SELECT,INSERT,UPDATE ON public."TenantInvitation" TO hanoflow_test_fixture',
+  );
+}
+
 async function main() {
-  if (!['prepare-test', 'test-fixtures', 'development'].includes(action))
+  if (
+    ![
+      'prepare-test',
+      'test-fixtures',
+      'test-invitation-fixtures',
+      'development',
+    ].includes(action)
+  )
     fail();
   // Original Compose/admin configuration is parsed locally, never exported into
   // process.env or loaded by the NestJS runtime/migration/fixture processes.
@@ -289,7 +306,10 @@ async function main() {
       console.log(
         'Test preparation completed; fixture development CONNECT denied; test CONNECT verified. Development objects unchanged.',
       );
-    } else if (action === 'test-fixtures') {
+    } else if (
+      action === 'test-fixtures' ||
+      action === 'test-invitation-fixtures'
+    ) {
       const fixtureRoles = (
         await test.query(
           "SELECT rolname,rolsuper,rolbypassrls FROM pg_roles WHERE rolname='hanoflow_test_fixture'",
@@ -303,23 +323,26 @@ async function main() {
         fail();
       await test.query('BEGIN');
       try {
-        await test.query(
-          'GRANT USAGE ON SCHEMA public,hf_security TO hanoflow_test_fixture',
-        );
-        await test.query(
-          'GRANT EXECUTE ON FUNCTION hf_security.immutable_id() TO hanoflow_test_fixture',
-        );
-        for (const t of tables.filter((t) => t !== '_prisma_migrations')) {
+        if (action === 'test-fixtures') {
           await test.query(
-            `CREATE POLICY fixture_test_only ON public."${t}" FOR ALL TO hanoflow_test_fixture USING (current_database()='hanoflow_test') WITH CHECK (current_database()='hanoflow_test')`,
+            'GRANT USAGE ON SCHEMA public,hf_security TO hanoflow_test_fixture',
           );
           await test.query(
-            `GRANT SELECT,INSERT${t === 'Permission' ? '' : ',UPDATE,DELETE'} ON public."${t}" TO hanoflow_test_fixture`,
+            'GRANT EXECUTE ON FUNCTION hf_security.immutable_id() TO hanoflow_test_fixture',
+          );
+          for (const t of tables.filter((t) => t !== '_prisma_migrations')) {
+            await test.query(
+              `CREATE POLICY fixture_test_only ON public."${t}" FOR ALL TO hanoflow_test_fixture USING (current_database()='hanoflow_test') WITH CHECK (current_database()='hanoflow_test')`,
+            );
+            await test.query(
+              `GRANT SELECT,INSERT${t === 'Permission' ? '' : ',UPDATE,DELETE'} ON public."${t}" TO hanoflow_test_fixture`,
+            );
+          }
+          await test.query(
+            'GRANT SELECT ON public."_prisma_migrations" TO hanoflow_test_fixture',
           );
         }
-        await test.query(
-          'GRANT SELECT ON public."_prisma_migrations" TO hanoflow_test_fixture',
-        );
+        await invitationFixtures(test);
         await test.query('COMMIT');
       } catch (e) {
         await test.query('ROLLBACK');

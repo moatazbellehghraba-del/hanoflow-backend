@@ -100,8 +100,23 @@ Verify that a second deployment reports no pending migrations and that repeat
 preparation refuses the initialized target. Continue through fixture policies,
 build, database acceptance, marked Redis authentication and the applied indexed
 lookup gate. Local acceptance of bootstrap changes requires this fresh run.
-The real database suites check the six checksums, table and schema ownership,
+The real database suites check the seven checksums, table and schema ownership,
 migrator privileges, role memberships and FORCE RLS.
+
+### Tenant invitation persistence
+
+On a disposable fresh CI database, run the existing
+`node scripts/database-security.mjs test-fixtures` command after migration
+seven. On a separately guarded six-migration test database with historical
+fixture policies already present, apply the new migration with the restricted
+migration login, then run `node scripts/database-security.mjs test-invitation-fixtures`
+to install only the new table's fixture access. The focused command is
+`npm run test:db -- --testPathPatterns=tenant-invitation.database-spec`.
+The fixture suite rolls back its own rows and needs only SELECT, INSERT and
+UPDATE for invitations. Its cases cover database wall-clock expiry, lineage,
+immutability, lifecycle, tenant-scoped foreign keys and actual runtime denial.
+The existing verifier fault-injection gate checks the invitation ACL, policies
+and lifecycle trigger in uncommitted transactions.
 
 ## Password tests and benchmarks
 
