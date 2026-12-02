@@ -151,6 +151,9 @@ describe('isolated real Redis and BullMQ foundation (no Redis mocks)', () => {
     prefixes.add(prefix);
     const config = new ConfigService(
       validateEnvironment({
+        AUTH_PUBLIC_API_ORIGIN: 'https://localhost:3000',
+        AUTH_ALLOWED_BROWSER_ORIGINS: 'https://localhost:5173',
+        AUTH_RATE_HMAC_KEY: Buffer.alloc(32, 8).toString('base64url'),
         NODE_ENV: 'test',
         DATABASE_URL: process.env.DATABASE_URL,
         REDIS_URL: target.url,

@@ -172,6 +172,22 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
     >`SELECT NOT has_database_privilege('hanoflow_test_fixture','hanoflow','CONNECT') AND NOT EXISTS (SELECT 1 FROM pg_auth_members a JOIN pg_roles r ON r.oid=a.member WHERE r.rolname IN ('hanoflow_runtime','hanoflow_test_fixture')) safe`;
     expect(r[0]?.safe).toBe(true);
   });
+  it('transfers schema ownership without granting database CREATE or inherited bootstrap authority', async () => {
+    const rows = await runtime.$queryRaw<Array<{ safe: boolean }>>`
+      SELECT pg_get_userbyid(d.datdba) = 'hanoflow'
+        AND (SELECT count(*) = 2 FROM pg_namespace
+             WHERE nspname IN ('public', 'hf_security') AND nspowner = m.oid)
+        AND NOT has_database_privilege(m.oid, d.oid, 'CREATE')
+        AND NOT has_database_privilege(m.oid, d.oid, 'TEMP')
+        AND NOT (m.rolsuper OR m.rolbypassrls OR m.rolcreatedb OR m.rolcreaterole
+                 OR m.rolinherit OR m.rolreplication)
+        AND (SELECT count(*) = 1 AND bool_and(roleid = 'hanoflow_bootstrap'::regrole
+               AND set_option AND NOT inherit_option AND NOT admin_option)
+             FROM pg_auth_members WHERE member = m.oid) AS safe
+      FROM pg_database d, pg_roles m
+      WHERE d.datname = current_database() AND m.rolname = 'hanoflow_migrator'`;
+    expect(rows).toEqual([{ safe: true }]);
+  });
   it.each([
     'hanoflow',
     'hanoflow_migrator',
@@ -231,11 +247,18 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
         source: string;
       }>
     >`SELECT proname name,prosecdef definer,proconfig config,prosrc source FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='hf_security' ORDER BY proname`;
-    expect(f).toHaveLength(4);
+    expect(f).toHaveLength(7);
     expect(
-      f.every((x) => !x.definer && x.config.includes('search_path=pg_catalog')),
+      f.every(
+        (x) =>
+          x.definer === (x.name === 'find_login_user_id') &&
+          (x.config.includes('search_path=pg_catalog') ||
+            x.config.includes('search_path=pg_catalog, pg_temp')),
+      ),
     ).toBe(true);
-    expect(f.filter((x) => x.source.includes('FROM public.'))).toHaveLength(0);
+    expect(
+      f.filter((x) => x.source.includes('FROM public.')).map((x) => x.name),
+    ).toEqual(['find_login_user_id']);
   });
   it.each(['', 'not-a-uuid', '00000000-0000-0000-0000-000000000000'])(
     'denies invalid/unrelated tenant context %s',
@@ -610,7 +633,10 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
     expect(
       await denied(runtime.$queryRaw`SELECT * FROM "_prisma_migrations"`),
     ).toBe(true);
-    expect(await denied(runtime.passwordCredential.count())).toBe(true);
+    expect(await runtime.passwordCredential.count()).toBe(0);
+    await scope(async (tx) => {
+      expect(await tx.passwordCredential.count()).toBe(0);
+    });
     expect(
       await denied(
         runtime.permission.updateMany({ data: { description: 'Rejected' } }),

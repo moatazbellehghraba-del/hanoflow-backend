@@ -1,0 +1,268 @@
+{
+  "startedAt": "2026-12-01T22:46:39.518Z",
+  "verificationOnly": true,
+  "commands": [
+    {
+      "name": "read-only security catalog",
+      "exitCode": 0,
+      "wallMs": 1532
+    }
+  ],
+  "checks": [
+    {
+      "label": "feature branch identity",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "three infrastructure services healthy",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted roles unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted memberships unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted databaseAcl unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted tables unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted grants unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted fixtureDevelopmentConnect unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted schemas unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted constraints unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted defaultPrivileges unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted functions unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted triggers unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted policies unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted columnGrants unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: accepted migrations unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: six finished migrations",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: actual runtime login",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow: source-pinned runtime contract",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted roles unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted memberships unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted databaseAcl unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted tables unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted grants unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted fixtureDevelopmentConnect unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted schemas unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted constraints unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted defaultPrivileges unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted functions unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted triggers unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted policies unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted columnGrants unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: accepted migrations unchanged",
+      "expected": "pass",
+      "actual": "pass",
+      "passed": true
+    },
+    {
+      "label": "hanoflow_test: six finished migrations",
+      "expected": "pass",
+      "actual": "fail",
+      "passed": false
+    }
+  ],
+  "manualServer": {
+    "originalPid": 11960,
+    "stopApproved": true
+  },
+  "browser": {
+    "status": "not-started"
+  },
+  "preservation": {
+    "manualManifestByteIdentical": true,
+    "existingRowsByteIdentical": true,
+    "containerIdentitiesVolumesBindingsPreserved": true
+  },
+  "initialCounts": {
+    "hanoflow": {
+      "User": 0,
+      "Tenant": 0,
+      "Membership": 0,
+      "AuditEvent": 0,
+      "PasswordCredential": 0,
+      "Session": 0,
+      "AccessToken": 0,
+      "RefreshToken": 0,
+      "Role": 0,
+      "Permission": 5,
+      "MembershipRole": 0,
+      "RolePermission": 0,
+      "_prisma_migrations": 6
+    },
+    "hanoflow_test": {
+      "User": 2,
+      "Tenant": 2,
+      "Membership": 2,
+      "AuditEvent": 13,
+      "PasswordCredential": 2,
+      "Session": 7,
+      "AccessToken": 10,
+      "RefreshToken": 10,
+      "Role": 2,
+      "Permission": 5,
+      "MembershipRole": 2,
+      "RolePermission": 10,
+      "_prisma_migrations": 7
+    }
+  },
+  "defect": {
+    "label": "hanoflow_test: six finished migrations",
+    "code": "SAFEGUARD"
+  },
+  "changedExistingFiles": [],
+  "finishedAt": "2026-12-01T22:46:44.250Z",
+  "passed": false
+}

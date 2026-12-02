@@ -1,5 +1,9 @@
 # Session management foundation — Tasks 2.4 and 2.5
 
+## Task 2.7 current integration
+
+Task2.7 exposes authentication through AuthModule while SessionsService remains the single owner of token validation, rotation and revocation. Only successful refresh extends idle; selection preserves persisted idle/absolute expiry and lastActivityAt, and issuance clips to those limits. Auth establishes session/audit in its final locked credential transaction through establishIn. See [AUTHENTICATION](AUTHENTICATION.md) for current contracts and replay/cross-tab behavior. Earlier no-public-auth statements below record foundation history.
+
 Task 2.6 preserves these semantics under the restricted runtime role. Token lookup
 now establishes digest/session/user context in stages inside the same transaction,
 before any verified tenant binding. Both-token transitions and strict replay remain

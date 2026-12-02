@@ -9,6 +9,7 @@ import { QueuesModule } from './infrastructure/queues/queues.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { SessionsModule } from './modules/sessions/sessions.module.js';
 import { AuthorizationModule } from './modules/authorization/authorization.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { AuthorizationModule } from './modules/authorization/authorization.modul
     IdentityModule,
     SessionsModule,
     AuthorizationModule,
+    AuthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })

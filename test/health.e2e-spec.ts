@@ -10,6 +10,7 @@ import { setupApplication } from '../src/config/setup-application.js';
 import { REDIS_PROBE_CLIENT } from '../src/infrastructure/redis/redis.config.js';
 import { RedisService } from '../src/infrastructure/redis/redis.service.js';
 import { PrismaService } from '../src/infrastructure/database/prisma.service.js';
+import { AuthGuard } from '../src/modules/auth/auth.guard.js';
 
 class TestDto {
   @IsString()
@@ -37,6 +38,10 @@ describe('HTTP foundation', () => {
     const module = await Test.createTestingModule({
       imports: [TestModule],
     })
+      // Keep these synthetic validation/error handlers focused on the original
+      // HTTP foundation contract. Auth default-deny has its own acceptance suite.
+      .overrideProvider(AuthGuard)
+      .useValue({ canActivate: () => true })
       .overrideProvider(REDIS_PROBE_CLIENT)
       .useValue({})
       .overrideProvider(RedisService)

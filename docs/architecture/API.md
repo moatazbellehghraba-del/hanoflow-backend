@@ -1,5 +1,9 @@
 # Hybrid API infrastructure
 
+## Task 2.7 current integration
+
+Task2.7 implements nine versioned REST authentication endpoints and protected GraphQL me/myMemberships. Issuance remains REST-only. Shared default-deny/nested guards, CSRF/CORS, transports, cookies, caching and error contracts are in [AUTHENTICATION](AUTHENTICATION.md). There are no business APIs or production verification mutations.
+
 ## Implemented architecture
 
 The NestJS modular monolith serves internal code-first GraphQL at POST /graphql and external versioned REST at /api/v1. ApiGraphqlModule owns Apollo configuration; feature modules own resolvers/controllers and their shared application services. HealthResolver and HealthController call the same HealthService.getLiveness(), while REST readiness calls HealthService.getReadiness(). Neither transport exposes Prisma directly. There are no business entities, production mutations, authentication or tenant resolution.

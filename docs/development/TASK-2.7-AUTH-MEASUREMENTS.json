@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-01T22:50:22.786Z",
+  "measurements": [
+    {
+      "label": "unknown",
+      "ms": 354.96020000000135
+    },
+    {
+      "label": "missing",
+      "ms": 408.70700000000215
+    },
+    {
+      "label": "unsupported",
+      "ms": 479.5656000000017
+    },
+    {
+      "label": "wrong",
+      "ms": 518.6684000000023
+    },
+    {
+      "label": "suspended",
+      "ms": 524.8896999999997
+    },
+    {
+      "label": "unverified",
+      "ms": 506.97320000000036
+    }
+  ]
+}

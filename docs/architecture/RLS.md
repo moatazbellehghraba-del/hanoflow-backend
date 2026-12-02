@@ -1,5 +1,9 @@
 # Restricted PostgreSQL runtime and RLS — Task 2.6
 
+## Task 2.7 current integration
+
+Task2.7 adds the separately approved sixth-migration exception: one pinned SECURITY DEFINER UUID selector, narrow FORCE-RLS owner policy, bound credential SELECT/lock grants and immutable credential IDs. User email remains hidden and password modification remains prohibited. Existing roles, ownership and database ACL isolation are preserved. See [AUTHENTICATION](AUTHENTICATION.md); blanket credential-denial statements below describe the earlier baseline.
+
 ## Boundary
 
 The modular monolith retains shared tables, explicit tenant predicates, composite
@@ -217,11 +221,14 @@ inside one uncommitted test transaction, switches SESSION AUTHORIZATION to the
 actual runtime identity for verification, then always rolls back. No other
 connection receives the injected privilege and no cluster role attributes change.
 
-CI preserves offline and Redis jobs. Its database job creates an isolated test
-database, provisions restricted identities, applies all migrations as migrator and
-runs the same acceptance gate. CI-only fresh provisioning requires empty targets;
-it is not a reset path for existing databases. GitHub execution must be reported
-separately from local verification.
+The database CI job creates an isolated test database alongside its development
+reference. In a fresh cluster the CI administrator deploys only the four pinned
+pre-RLS migrations to both. The existing four-migration preparation then verifies
+history and seed counts, revokes or restricts access, and transfers test object
+ownership. The normal test migration command deploys stages 5 and 6 as the
+restricted migrator. All migration history is written by Prisma. The runtime
+uses its own scoped configuration. Offline, Redis and authentication gates
+continue after their respective prerequisites.
 
 Runtime pool5, connection/statement2s, client query3s, idle30s, lock750ms,
 transaction acquire1s and transaction5s remain unchanged. Fixture/bootstrap/specific
@@ -245,14 +252,12 @@ attempt rolled back and successfully deployed the reviewed migration. Historical
 four migration files/rows remain unchanged; the failed fifth attempt remains in
 history, not hidden or deleted. Future applied migrations use forward corrections.
 
-For an explicitly approved fresh local installation with both exact named databases
-already created and independently verified empty, use `prepare-test --empty` and
-later `development --empty` in the same sequence above. Empty mode verifies no
-application tables/views/sequences/enums/routines before proceeding; migrations
-then create all five stages as migrator. It never creates/resets a database or
-adopts existing roles/files. Do not use empty mode on the current installation.
-The CI path exercises the equivalent guarded empty-target ordering without granting
-CREATEDB or broad schema privileges. Managed PostgreSQL
+The low-level `--empty` mode checks for existing application objects before role
+preparation. Hardening an empty target first leaves the restricted migrator
+unable to execute migration 1's CREATE SCHEMA (SQLSTATE 42501). Fresh CI uses
+the staged sequence above. Existing local installations retain their separate
+four-migration preparation and development approval gates. A new local or
+managed installation requires separately reviewed provisioning. Managed PostgreSQL
 requires provider-supported role/schema provisioning, secret/TLS configuration,
 backup/restore testing and connection budgeting; these local scripts intentionally
 refuse remote targets.

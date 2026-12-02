@@ -26,6 +26,7 @@ import { setupApplication } from '../src/config/setup-application.js';
 import { REDIS_PROBE_CLIENT } from '../src/infrastructure/redis/redis.config.js';
 import { RedisService } from '../src/infrastructure/redis/redis.service.js';
 import { PrismaService } from '../src/infrastructure/database/prisma.service.js';
+import { AuthGuard } from '../src/modules/auth/auth.guard.js';
 import type { ApiGraphqlContext } from '../src/infrastructure/graphql/graphql-context.js';
 
 @InputType()
@@ -77,6 +78,10 @@ async function createApp(environment: string): Promise<INestApplication> {
   const module = await Test.createTestingModule({
     imports: [VerificationModule],
   })
+    // Synthetic legacy resolvers continue to exercise parser/cost/error limits;
+    // the authentication suite exercises the actual default-deny guard.
+    .overrideProvider(AuthGuard)
+    .useValue({ canActivate: () => true })
     .overrideProvider(REDIS_PROBE_CLIENT)
     .useValue({})
     .overrideProvider(RedisService)
@@ -97,6 +102,11 @@ async function createApp(environment: string): Promise<INestApplication> {
         DATABASE_URL: process.env.DATABASE_URL,
         REDIS_URL: process.env.REDIS_URL,
         QUEUE_PREFIX: process.env.QUEUE_PREFIX,
+        AUTH_PUBLIC_API_ORIGIN: process.env.AUTH_PUBLIC_API_ORIGIN,
+        AUTH_ALLOWED_BROWSER_ORIGINS: process.env.AUTH_ALLOWED_BROWSER_ORIGINS,
+        AUTH_RATE_HMAC_KEY: process.env.AUTH_RATE_HMAC_KEY,
+        AUTH_DEV_ALLOW_HTTP: false,
+        AUTH_TRUSTED_PROXY_CIDRS: '',
       }),
     )
     .compile();

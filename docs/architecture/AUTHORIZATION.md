@@ -1,5 +1,9 @@
 # RBAC and trusted tenant context — Task 2.5
 
+## Task 2.7 current integration
+
+Task2.7 exposes tenant selection and selected current permissions through authenticated transports. Current mappings remain intersected with the closed catalog ceiling. resolveIn composes the same runtime-proven context in the caller transaction; arbitrary objects/headers remain untrusted. See [AUTHENTICATION](AUTHENTICATION.md) for expected context, replay and non-extending selection. Business management/resource APIs remain absent.
+
 Task 2.6 preserves this RBAC/owner model with restricted-role RLS. Authorization
 revalidates runtime WeakMap proof/current session state before transaction-local
 tenant binding; owner counting can see the complete eligible tenant owner set.

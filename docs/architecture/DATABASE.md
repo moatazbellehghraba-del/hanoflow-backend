@@ -1,5 +1,9 @@
 # Database infrastructure
 
+## Task 2.7 current integration
+
+Task2.7 adds migration six for the single pinned SECURITY DEFINER UUID selector, scoped credential read/lock policies/grants and immutable credential IDs. All twelve models and historical SQL remain unchanged. Test acceptance precedes development, and version mismatch fails closed. See [AUTHENTICATION](AUTHENTICATION.md) and [RLS](RLS.md).
+
 Task 2.6 supersedes the historical shared-credential configuration below. Runtime
 loads .env.runtime and uses hanoflow_runtime; Prisma CLI separately loads
 .env.migrations/DATABASE_MIGRATION_URL. Actual role/privilege checks protect startup,

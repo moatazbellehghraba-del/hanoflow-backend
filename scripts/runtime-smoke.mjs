@@ -7,7 +7,15 @@ if (!mode) {
   const runtime = parse(readFileSync('.env.runtime'));
   const fixture = parse(readFileSync('.env.test-fixture'));
   for (const test of ['healthy', 'unavailable', 'wrong-identity']) {
-    const env = { ...process.env, ...runtime, NODE_ENV: 'production' };
+    const env = {
+      ...process.env,
+      ...runtime,
+      NODE_ENV: 'production',
+      AUTH_DEV_ALLOW_HTTP: 'false',
+      AUTH_PUBLIC_API_ORIGIN: 'https://localhost:3000',
+      AUTH_ALLOWED_BROWSER_ORIGINS: 'https://localhost:5173',
+      AUTH_TRUSTED_PROXY_CIDRS: '',
+    };
     for (const key of [
       'DATABASE_MIGRATION_URL',
       'TEST_DATABASE_MIGRATION_URL',
@@ -90,6 +98,26 @@ if (!mode) {
         signal: AbortSignal.timeout(3000),
       });
       const body = await gql.json();
+      const protectedRest = await fetch(base + '/api/v1/auth/me', {
+        signal: AbortSignal.timeout(3000),
+      });
+      const protectedGraphql = await fetch(base + '/graphql', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          query: '{ health { status } me { user { id } } }',
+        }),
+        signal: AbortSignal.timeout(3000),
+      });
+      const protectedBody = await protectedGraphql.json();
+      if (
+        protectedRest.status !== 401 ||
+        !protectedBody.errors?.some(
+          (e) => e.extensions?.code === 'UNAUTHENTICATED',
+        ) ||
+        protectedBody.data?.health?.status !== 'ok'
+      )
+        throw new Error('Compiled default-deny failed');
       if (
         l.status !== 200 ||
         ready.status !== (mode === 'healthy' ? 200 : 503) ||
@@ -113,6 +141,8 @@ if (!mode) {
           readiness: ready.status,
           graphql: gql.status,
           role,
+          protectedRest: protectedRest.status,
+          protectedGraphqlDenied: true,
           privilegedEnvAbsent: ![
             'DATABASE_MIGRATION_URL',
             'TEST_DATABASE_MIGRATION_URL',

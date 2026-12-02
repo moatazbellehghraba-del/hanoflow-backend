@@ -11,6 +11,7 @@ import {
   validateSync,
 } from 'class-validator';
 import { parseRedisUrl } from '../infrastructure/redis/redis.config.js';
+import { authConfiguration } from './auth.config.js';
 
 enum Environment {
   Development = 'development',
@@ -70,5 +71,6 @@ export function validateEnvironment(
     );
   }
   parseRedisUrl(config.REDIS_URL);
+  Object.assign(config, authConfiguration(input, config.NODE_ENV, config.PORT));
   return config;
 }

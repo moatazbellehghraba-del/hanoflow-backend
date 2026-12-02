@@ -1,5 +1,45 @@
 # HanoFlow backend instructions
 
+## Authentication — Task 2.7
+
+Implemented and locally accepted on 2026-12-02 (496 tests/32 suites, 85 real HTTP,
+40 preflight/security and 35 real-browser assertions). GitHub CI and merge are
+pending. The approved duplicate CI block correction is locally validated; obtain
+green hosted checks and merge approval before integration. Manual Postman fixtures were removed with guarded cleanup; no default
+users exist. Preserve all production-release restrictions. Do not start Task 2.8
+without separate authorization.
+
+Follow docs/architecture/AUTHENTICATION.md for current transports and proof paths.
+AuthModule is non-global. APP_GUARD defaults to authentication required; only the
+exact health/exchange manifest has a public or transactional authentication path.
+Keep browser/native separation, current client kind, CSRF, exact CORS origins,
+no-store responses, secret-free errors/logs and the explicit loopback HTTP exception.
+
+The separately approved SECURITY DEFINER exception is exactly
+hf_security.find_login_user_id(text), owned by hanoflow_migrator, under FORCE RLS
+and its pinned definition/path/ACL/owner policy. Reject every other executable
+definer and unapproved grants. No email-column/hash-write grant, extra privileged
+role or privileged application client is authorized. Preserve all six applied SQL
+files. Security-version mismatch fails closed. A selected UUID is not proof.
+Hash outside transactions; lock/revalidate User then the exact credential and
+establish session/audit atomically in that transaction, clearing lookup visibility.
+
+Only successful refresh extends persisted idle. Selection preserves idle/absolute
+expiry and lastActivityAt, rotates both credentials and increments contextVersion.
+Keep strict consumed replay before admitted expected-context mismatch, durable
+revocation before failure, no401 cookie clearing and no ambiguous exchange retries.
+Client single-flight covers all credential mutations.
+
+AUTH_RATE_CLIENT is private to the admission service. Preserve separate connection
+ownership, finite commands, disabled buffering/replay, fixed limits, HMAC-only keys,
+Redis TIME/PXAT and the 10,000-key budget including bookkeeping. Issuers fail closed;
+explicit429 never becomes outage bypass. Retain all420 original test intents and
+the new real authentication suite under exact test PostgreSQL/marked Redis6381.
+Manual fixtures are temporary, manifest-owned, test-only, with hidden/stdin
+passwords. No permanent/default administrator is seeded. Future business handlers
+still need current resource/RBAC and reviewed tenant/abuse checks. Task2.8 is absent.
+The earlier foundation sections below retain their historical scope statements.
+
 ## Restricted database access — Task 2.6
 
 Nest loads only .env.runtime; never import dotenv/config or Compose .env into runtime
@@ -30,7 +70,7 @@ HanoFlow is HanoLink's B2B multi-tenant delivery management SaaS. Its product na
 
 ## Stack
 
-NestJS 12, strict TypeScript, npm, Node 24 LTS, Jest, ESLint, Prettier, Docker and GitHub Actions. PostgreSQL 18/Prisma 7 and code-first GraphQL/Apollo with versioned REST are implemented. Redis connectivity/readiness is implemented. BullMQ queue/worker infrastructure is implemented in Task 1.4.3 without production queues or workers. Authentication and business entities remain planned; introduce them only in separately authorized tasks.
+NestJS 12, strict TypeScript, npm, Node 24 LTS, Jest, ESLint, Prettier, Docker and GitHub Actions. PostgreSQL 18/Prisma 7 and code-first GraphQL/Apollo with versioned REST are implemented. Redis connectivity/readiness is implemented. BullMQ queue/worker infrastructure is implemented in Task 1.4.3 without production queues or workers. Identity, opaque authentication, tenant RBAC and restricted RLS are implemented. Onboarding and business features require separate authorization.
 
 ## Architecture and modules
 

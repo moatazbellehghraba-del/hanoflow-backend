@@ -1,5 +1,9 @@
 # Redis infrastructure
 
+## Task 2.7 current integration
+
+Task2.7 adds a private authentication admission client separate from readiness and queues, with fixed Redis-time windows, HMAC identifiers, absolute expiry and bounded bookkeeping. Existing server/AOF/noeviction/volume settings are unchanged. See [AUTHENTICATION](AUTHENTICATION.md) for limits and test guards.
+
 Task 1.4.2 adds Redis connectivity and readiness only. At completion of Task 1.4.2, BullMQ, workers and queues remained unimplemented.
 Task 1.4.3 adds their infrastructure foundation without production registrations;
 see [queue architecture](QUEUES.md). Caching, business models, authentication and

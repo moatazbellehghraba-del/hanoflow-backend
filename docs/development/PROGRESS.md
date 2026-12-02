@@ -1,5 +1,212 @@
 # Development progress
 
+## Task 2.7 fresh CI bootstrap correction — 2026-12-02
+
+The CI administrator now deploys the four pinned historical migrations to both
+fresh CI databases before the test ownership transition. The restricted
+migrator deploys migrations 5–6. This resolves the locally reproduced 42501
+at migration 1. All six test ledger checksums matched and redeployment was
+a no-op. The twelve FORCE RLS tables, effective role privileges, guarded
+fixture connections and runtime verifier passed. Partial initialization
+refused automatic re-entry in both the original and a clean workspace.
+
+Fresh rerun: **497 tests in 32 suites passed**, including one new regression
+for migrator privileges and ownership. The indexed probe passed all 12 cases.
+Task 2.7 remains implemented and locally accepted. The owner will update PR #6
+and review the hosted checks before merge. Production restrictions continue.
+See the [correction and verification report](TASK-2.7-HOSTED-CI-INVESTIGATION.md).
+
+## Task 2.7 hosted CI migration investigation — 2026-12-02
+
+PR6 remains open/unmerged on feature/authentication-api at b73ff28; live remote
+main and local main remain7cd0a9e. Hosted checks/redis passed; database failed.
+A separate disposable PostgreSQL18.7 reproduction confirmed migration1 line5,
+CREATE SCHEMA IF NOT EXISTS public, fails42501 (permission denied for database
+hanoflow_test) under migrator despite ownership/CREATE of public. The logged25P02
+is secondary. Local acceptance used databases whose original migrations1–4
+preceded restricted-role hardening; hosted CI incorrectly reverses that order.
+
+An independent fresh-cluster control applied unchanged1–4 with existing controlled
+administration, then existing hardening, then5–6 as restricted migrator: all six
+checksums matched,12 FORCE-RLS tables, no new/broader privilege grant. Proposed
+correction is CI-only staged bootstrap in database-ci-prepare.mjs, pending approval;
+no implementation, historical migration or security workaround was applied.
+All owned containers/volumes/networks/private credentials were cleaned; original
+infrastructure and source files unchanged. Local acceptance remains recorded;
+hosted bootstrap/merge remains blocked. No Git writes or Task2.8.
+See [full investigation](TASK-2.7-HOSTED-CI-INVESTIGATION.md).
+
+## Task 2.7 approved CI correction — 2026-12-02
+
+The duplicated authentication CI block was corrected with owner approval on
+2026-12-02. Both five-step blocks were byte-for-byte and structurally identical;
+only the second block (12 lines) was removed. Backend CI still has checks,
+database and redis jobs. Database steps changed20→15; total steps34→29; one
+unique auth_redis step remains. No application, test, migration, dependency or
+lockfile changed, and no test/security capability was removed.
+
+Validation passed with existing PyYAML6.0.3 duplicate-key-aware loading (including
+a duplicate-key negative control and YAML1.2-style on handling), jsonschema4.25.1
+against the GitHub workflow SchemaStore schema, unique step IDs, job/service/step
+references, preserved commands/order and exact equality to the original workflow
+minus its second block. actionlint was not installed/available; nothing was installed.
+The existing ci-only-password literal is a deliberately public ephemeral CI
+bootstrap placeholder, unchanged by this correction; no real or new secret was added.
+
+The locally identified CI blocker is resolved. Task2.7 remains implemented and
+locally accepted, pending GitHub Actions and merge. Hosted CI has not run; only
+passing hosted checks and owner approval can authorize merge. Existing production
+advisory, HTTPS/Secure-cookie, hosting/proxy, password-screening, client-coordination
+and operational restrictions remain. No Git writes/deployment or Task2.8.
+
+Earlier checkpoints below describe their historical state.
+
+## Task 2.7 locally accepted; cleanup and merge preparation — 2026-12-02
+
+Task 2.7 is implemented and locally accepted by the owner on 2026-12-02.
+GitHub CI and merge remain pending; Task 2.8 is next planned and has not started.
+Accepted evidence: 496 automated tests/32 suites, 85 supplemental real HTTP
+assertions, 40 preflight/security assertions and 35 real-browser assertions with
+zero failures. Browser: Microsoft Edge 158.0.4370.45, isolated headless context,
+standalone playwright-core 1.65.2 installed outside the repository with approval.
+Native REST, GraphQL, session management, tenant isolation, refresh rotation/replay,
+cookie storage/HttpOnly/scope, CSRF and actual browser CORS were verified.
+Local HTTP acceptance does not certify production HTTPS/Secure-cookie enforcement.
+
+The manifest-owned Postman fixtures were removed through the guarded cleanup
+utility: 2 users/tenants/memberships/credentials/roles, 7 sessions, 10 access tokens,
+10 refresh tokens, 13 audit events and related role mappings. The manifest was
+removed by the utility. Unrelated records, development data, six active migrations
+and historical checksums were preserved. No acceptance listeners remain on3000/5173.
+
+Merge preparation found two identical authentication CI blocks with duplicate
+auth_redis IDs. The owner-approved correction removed only the second block on
+2026-12-02; local YAML/schema/reference/preservation checks passed. The local CI
+blocker is resolved; GitHub CI and merge remain pending. Production advisory
+GHSA-7mx3-vvmw-hjmv, hosting/TLS/proxy, Secure-cookie verification, compromised-
+password screening, client coordination and operational restrictions remain.
+
+See [final acceptance and merge preparation](TASK-2.7-FINAL-AUTOMATED-REPORT.md).
+No source, dependency, historical migration, staging, commit, push, merge or deploy
+change was made. Earlier checkpoints below are historical and superseded.
+
+## Task 2.7 final automated acceptance — 2026-12-02
+
+Verification only; no production/test assertion, migration, dependency or roadmap
+status changed. Fresh full gate: offline274/23 (64.674s), PostgreSQL181/7 (57.084s),
+Redis11/1 (72.574s), auth30/1 (53.789s):496 tests/32 suites passed. Formatting,
+lint, typecheck, build, actual runtime negative/bootstrap/compiled smoke, both
+schema diffs and six-active-migration histories passed. A temporary independent
+verifier passed85 real HTTP plus40 preflight/security assertions covering remaining
+tenant/context, multiple-session revoke/logout-all/replay isolation, selected
+GraphQL identity and full browser-cookie HTTP lifecycle. Two verifier setup
+mistakes (historical rollback counting and Node fetch browser metadata) were
+reproduced/corrected only in temporary tooling; no product defect/fix was involved.
+
+All nine run-owned accounts/records and Redis prefix were cleaned; preexisting
+manual manifest and every existing row remained byte-identical. The founder
+approved temporary port3000 server stop/restart; guarded manual server restored
+with healthy readiness. Existing infrastructure IDs/volumes/bindings preserved.
+Real-browser enforcement remains unverified: browser bridge unavailable and desktop
+app approval timed out. Minimal remaining browser procedure and exact evidence:
+[TASK-2.7-FINAL-AUTOMATED-REPORT.md](TASK-2.7-FINAL-AUTOMATED-REPORT.md).
+Ready for final review with browser signoff still outstanding; production advisory
+and release restrictions remain. No Git mutation/deploy/Task2.8; await approval.
+
+## Task 2.7 implementation complete — awaiting review, 2026-12-01
+
+The interrupted approved implementation was resumed in place on
+feature/authentication-api, HEAD7cd0a9e. AuthModule, nine REST handlers, protected
+GraphQL identity/membership queries, browser/native transport, CSRF/CORS, default
+authentication guards, audit composition, distributed Redis admission, guarded
+manual fixtures/server, CI integration and documentation are complete. Login
+performs Argon2 outside locks and revalidates exact credentials/current eligibility
+inside the session/audit transaction. Selection requires both current credentials,
+preserves idle/absolute expiry and retains strict replay revocation priority.
+Native login/refresh reject unexpected bearer credentials without consuming refresh.
+
+All420 original test intents were preserved. Complete gate: offline274/23 suites
+(15.876s), PostgreSQL181/7 (44.290s), Redis11/1 (67.762s), auth29/1 (45.090s).
+After the final issuer contract check, auth was rerun:30/1 (55.209s).
+Final aggregate496 tests/32 suites. Prisma validation/generation, typecheck, lint,
+build and formatting passed; twenty verifier negative cases, controlled bootstrap,
+rollback-only applied lookup regression and compiled runtime/manual-tool smoke
+passed. CI has been updated but not executed on GitHub; real browser/TLS acceptance
+instructions are provided, not claimed completed.
+
+Only after complete test acceptance and independent development revalidation was
+20261127220000_authentication_credential_access applied to development. Both local
+databases now have six applied migrations. All original checksums/records and all
+twelve ENABLE/FORCE RLS tables remain intact. The only runtime-executable SECURITY
+DEFINER is the approved pinned find_login_user_id(text). Effective roles/grants,
+actual runtime identities, fixture denial of development CONNECT, healthy loopback
+infrastructure and unchanged volumes were verified. The indexed test probe used
+20,000 credential rows, selective canonical-email index conditions and independent
+rollback restoration. No reset, migration rewrite, dependency change or privileged
+runtime fallback occurred.
+
+Full contracts, commands, measurements, recovery details and limitations:
+[TASK-2.7-REPORT.md](TASK-2.7-REPORT.md) and
+[AUTHENTICATION.md](../architecture/AUTHENTICATION.md). Machine evidence includes
+TASK-2.7-ACCEPTANCE.json, TASK-2.7-APPLIED-LOOKUP-REGRESSION.json,
+TASK-2.7-PRE-DEVELOPMENT.json and TASK-2.7-VERIFICATION.json.
+No staging, commit, push, merge or deployment. No Task2.8. Next step is owner review;
+production hosting/TLS/proxy, advisory, password-screening and client coordination
+restrictions remain. The recovery and blocked notes below are historical and
+superseded by this completed implementation checkpoint.
+
+## Task 2.7 recovery checkpoint — 2026-12-01
+
+Resumed the interrupted, already authorized implementation on
+feature/authentication-api at 7cd0a9e. Existing uncommitted changes were preserved.
+Portable Node24.22.3/npm11.19.1, all three healthy Docker services and both Redis
+PINGs/test marker were independently verified. Development retains five migrations;
+test retains the accepted sixth, 20261127220000_authentication_credential_access.
+All applied file checksums and original records match. Development's complete
+security catalog/effective runtime privileges match Task2.6. Historical test security
+objects are unchanged except the approved sixth-migration additions; actual test
+runtime passes the source-pinned verifier. Sanitized recovered catalogs are in
+TASK-2.7-RESUME-PREFLIGHT.json. No migration was applied during recovery.
+
+Recovered lookup probe, sixth migration, expiry correction and thirteen real
+credential-security tests remain present. AuthModule, REST/GraphQL transports,
+guards and Redis limiter are partial implementation, not acceptance-complete.
+Recovered defects include an invalid main.ts HTTP-server type argument, missing
+AUTH_* runtime settings, outdated progress/report text and a legacy negative-test
+adapter that rejects parameterized verifier queries. Fixing/integrating these and
+completing authentication tests, fixture tooling, CI and documentation remain.
+Prior reported test results are historical until fresh regression runs finish.
+The runtime configuration write did not complete before interruption.
+
+Development migration remains deferred until complete acceptance. No dependency
+installation/version change, reset, staging, commit, push, merge, deployment or
+Task2.8. The older blocked section below records the superseded pre-exception gate.
+
+## Task 2.7B credential-access gate — blocked
+
+Task2.7 implementation authorization and refinements were read. Reverified clean
+feature/authentication-api at merged baseline7cd0a9e, healthy infrastructure, both
+database identities, five checksums, schema, existing records, actual runtime,
+roles/ownership/memberships/grants/policies and dependency consistency.
+Fresh baseline: 241 offline/20 suites/34.620s, 168 PostgreSQL/6 suites/36.326s,
+11 Redis/1 suite/74.596s — all420 tests passed.
+
+A rollback-only guarded test with20,000 owned rows proves the approved hidden-column
+predicate, credential locks and immutable identifier work, but the initial Prisma
+lookup walks the full User primary-key index. Matching cases filter19,999 rows;
+missing cases filter20,000. LIMIT1 and explicit auth-mode alternatives do not fix
+the full scan. This fails the mandatory indexed/bounded lookup acceptance condition.
+
+Stopped before public API/session/rate-limit implementation. Candidate SQL is
+outside prisma/migrations and was not applied; all temporary DDL/grants/fixtures
+were rolled back and baseline restoration verified. No committed security, data,
+credential, dependency, application-source or existing-migration change occurred.
+See [blocked report](TASK-2.7-REPORT.md), [actual plans](TASK-2.7-CREDENTIAL-PROBE.json)
+and [proposed narrow exception](TASK-2.7-LOOKUP-EXCEPTION-DESIGN.md). A single reviewed
+SECURITY DEFINER ID-selector exception is proposed, not implemented or assumed
+approved. Next: owner decision; do not proceed without resolving this gate.
+No staging, commit, push, merge, deployment or Task2.8.
+
 ## Task 2.6 complete — 2026-11-27
 
 Implemented approved five-role separation, scoped ignored credential files, actual
@@ -61,9 +268,9 @@ Not production-ready; existing deployment restrictions remain in force.
 
 ## Current task
 
-Task 2.6 complete locally and awaiting owner review. Task 2.5 guarantees and the
-388-test baseline are retained; 420 tests now pass across 27 suites.
-Production deployment remains blocked; Task 2.7 has not started.
+Task2.6 is merged. Task2.7B is blocked at credential-lookup query-plan acceptance;
+no public authentication endpoints are implemented. All420 baseline tests pass.
+Production deployment remains blocked; Task2.8 has not started.
 
 ## Completed tasks
 

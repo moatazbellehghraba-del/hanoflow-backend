@@ -8,6 +8,7 @@ const codes: Record<number, string> = {
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
   409: 'CONFLICT',
+  429: 'RATE_LIMITED',
   503: 'SERVICE_UNAVAILABLE',
 };
 const messages: Record<string, string> = {
@@ -16,6 +17,8 @@ const messages: Record<string, string> = {
   FORBIDDEN: 'Forbidden',
   NOT_FOUND: 'Not found',
   CONFLICT: 'Conflict',
+  CONTEXT_MISMATCH: 'Session context changed',
+  RATE_LIMITED: 'Too many requests',
   SERVICE_UNAVAILABLE: 'Service unavailable',
   INTERNAL_SERVER_ERROR: 'Internal server error',
   GRAPHQL_PARSE_FAILED: 'Invalid GraphQL document',

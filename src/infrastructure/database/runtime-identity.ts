@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/client.js';
+import { verifyAuthLookupContract } from './auth-lookup-contract.js';
 
 export class DatabaseSecurityConfigurationError extends Error {
   constructor() {
@@ -42,6 +43,7 @@ export function isDatabaseUnavailable(error: unknown, depth = 0): boolean {
 // Query metadata using the actual connection, never infer authority from a URL.
 export async function verifyRuntimeIdentity(db: PrismaClient): Promise<void> {
   try {
+    const approvedLookupOid = await verifyAuthLookupContract(db);
     const rows = await db.$queryRaw<Array<{ safe: boolean }>>`
     SELECT current_user='hanoflow_runtime' AND session_user='hanoflow_runtime'
       AND NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreatedb
@@ -60,7 +62,10 @@ export async function verifyRuntimeIdentity(db: PrismaClient): Promise<void> {
       AND NOT has_table_privilege(current_user,'public."AuditEvent"','SELECT,UPDATE,DELETE,TRUNCATE')
       AND NOT has_table_privilege(current_user,'public."Permission"','INSERT,UPDATE,DELETE,TRUNCATE')
       AND NOT has_any_column_privilege(current_user,'public."_prisma_migrations"','SELECT,INSERT,UPDATE,REFERENCES')
-      AND NOT has_any_column_privilege(current_user,'public."PasswordCredential"','SELECT,INSERT,UPDATE,REFERENCES')
+      AND NOT EXISTS (SELECT 1 FROM information_schema.columns a WHERE a.table_schema='public' AND a.table_name='PasswordCredential'
+        AND (has_column_privilege(current_user,'public."PasswordCredential"',a.column_name,'INSERT,REFERENCES')
+          OR (a.column_name NOT IN ('userId','passwordHash','passwordChangedAt','updatedAt') AND has_column_privilege(current_user,'public."PasswordCredential"',a.column_name,'SELECT'))
+          OR (a.column_name<>'userId' AND has_column_privilege(current_user,'public."PasswordCredential"',a.column_name,'UPDATE'))))
       AND NOT has_any_column_privilege(current_user,'public."AuditEvent"','SELECT,UPDATE,REFERENCES')
       AND NOT has_any_column_privilege(current_user,'public."Permission"','INSERT,UPDATE,REFERENCES')
       AND NOT has_column_privilege(current_user,'public."User"','email','SELECT')
@@ -71,8 +76,8 @@ export async function verifyRuntimeIdentity(db: PrismaClient): Promise<void> {
       AND NOT EXISTS (SELECT 1 FROM information_schema.columns a WHERE a.table_schema='public' AND a.table_name='User'
         AND a.column_name NOT IN ('id','status','emailVerifiedAt')
         AND has_column_privilege(current_user,'public."User"',a.column_name,'SELECT'))
-      AND NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-        WHERE n.nspname IN ('public','hf_security') AND p.prosecdef AND has_function_privilege(current_user,p.oid,'EXECUTE'))
+      AND NOT EXISTS (SELECT 1 FROM pg_proc p
+        WHERE p.prosecdef AND p.oid<>${approvedLookupOid}::oid AND has_function_privilege(current_user,p.oid,'EXECUTE'))
       AND NOT EXISTS (SELECT 1 FROM information_schema.columns a
         WHERE a.table_schema='public' AND a.table_name IN ('User','Tenant','Membership','Session','AccessToken','RefreshToken','Role','RolePermission','MembershipRole')
         AND has_column_privilege(current_user,format('%I.%I',a.table_schema,a.table_name),a.column_name,'UPDATE')

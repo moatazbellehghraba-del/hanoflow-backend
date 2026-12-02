@@ -438,7 +438,7 @@ describe('Core identity schema (guarded real PostgreSQL)', () => {
       ),
     ).toBe(true);
     const rows = history.filter((row) => row.rolled_back_at === null);
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(6);
     expect(rows[0]).toMatchObject({
       migration_name: migrationName,
       checksum: createHash('sha256')
@@ -497,6 +497,18 @@ describe('Core identity schema (guarded real PostgreSQL)', () => {
       rolled_back_at: null,
     });
     expect(rows[4]?.finished_at).toBeInstanceOf(Date);
+    expect(rows[5]).toMatchObject({
+      migration_name: '20261127220000_authentication_credential_access',
+      checksum: createHash('sha256')
+        .update(
+          readFileSync(
+            'prisma/migrations/20261127220000_authentication_credential_access/migration.sql',
+          ),
+        )
+        .digest('hex'),
+      rolled_back_at: null,
+    });
+    expect(rows[5]?.finished_at).toBeInstanceOf(Date);
   });
 
   it('contains exactly the approved tables, checks, indexes and restricted foreign keys', async () => {
