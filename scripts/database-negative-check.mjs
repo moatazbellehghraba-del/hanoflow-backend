@@ -80,6 +80,12 @@ try {
     'CREATE POLICY unexpected_invitation ON public."TenantInvitation" FOR SELECT TO hanoflow_runtime USING (true)',
     'ALTER POLICY fixture_test_only ON public."TenantInvitation" USING (true)',
     'ALTER TABLE public."TenantInvitation" DISABLE TRIGGER tenant_invitation_lifecycle',
+    'GRANT INSERT (name) ON public."Tenant" TO hanoflow_runtime',
+    'GRANT UPDATE (status, "updatedAt") ON public."Tenant" TO hanoflow_runtime',
+    'GRANT INSERT ("userId") ON public."Membership" TO hanoflow_runtime',
+    'GRANT INSERT (code) ON public."Role" TO hanoflow_runtime',
+    'GRANT INSERT ("permissionCode") ON public."RolePermission" TO hanoflow_runtime',
+    'ALTER FUNCTION hf_security.lookup_digest() SECURITY DEFINER',
   ]) {
     await c.query('BEGIN');
     try {
@@ -99,6 +105,32 @@ try {
     }
     await positive();
   }
+  let provisioningDenied = 0;
+  for (const role of ['hanoflow_runtime', 'hanoflow_bootstrap']) {
+    for (const statement of [
+      `INSERT INTO public."Tenant" (name,slug,status) VALUES ('Denied','denied-provisioning-probe','PENDING')`,
+      `UPDATE public."Tenant" SET status='ACTIVE',"updatedAt"=clock_timestamp() WHERE false`,
+      `INSERT INTO public."Membership" ("tenantId","userId") VALUES (gen_random_uuid(),gen_random_uuid())`,
+    ]) {
+      await c.query('BEGIN');
+      try {
+        await c.query(`SET SESSION AUTHORIZATION ${role}`);
+        await c.query(`SELECT set_config('app.access_path','tenant',true),
+          set_config('app.bootstrap_tenant_id','00000000-0000-0000-0000-000000000000',true),
+          set_config('app.tenant_id','00000000-0000-0000-0000-000000000000',true),
+          set_config('app.membership_id','00000000-0000-0000-0000-000000000000',true)`);
+        try {
+          await c.query(statement);
+          throw new Error('Forged context obtained provisioning access');
+        } catch (error) {
+          if (error.code !== '42501') throw error;
+          provisioningDenied++;
+        }
+      } finally {
+        await c.query('ROLLBACK');
+      }
+    }
+  }
   let ownerRejected = false;
   try {
     await verifyRuntimeIdentity(adapter);
@@ -111,6 +143,7 @@ try {
     JSON.stringify({
       event: 'actual_runtime_privilege_faults_rejected',
       transactionalCases: checked,
+      provisioningDenied,
       ownerRejected,
     }),
   );

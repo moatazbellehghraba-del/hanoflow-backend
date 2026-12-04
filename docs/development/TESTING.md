@@ -118,6 +118,18 @@ immutability, lifecycle, tenant-scoped foreign keys and actual runtime denial.
 The existing verifier fault-injection gate checks the invitation ACL, policies
 and lifecycle trigger in uncommitted transactions.
 
+### Test-only tenant provisioning
+
+Run `npm run test:db -- --testPathPatterns=tenant-provisioning.database-spec`
+on the guarded fixture database after migration seven. The test harness
+allocates its own fixture IDs and uses two independent connections for the
+slug, owner and lock tests. The core verifies the actual caller transaction
+uses the fixture login on `hanoflow_test`. The verifier script exercises
+forged runtime and bootstrap contexts, and rejects otherwise unauthorized
+effective grants or executable definer behavior in rolled-back test
+transactions. The offline HTTP suite checks production module and route
+isolation.
+
 ## Password tests and benchmarks
 
 Task 2.3 adds 36 offline password tests with real native Argon2 and controlled

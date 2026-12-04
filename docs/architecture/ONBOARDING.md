@@ -436,7 +436,8 @@ operator authority.
 ## Task 2.8.3A secure provisioning capability
 
 **Status** Security design approved on 2026-12-02 for strictly test-only
-implementation. Task 2.8.3B awaits a separate instruction to start.
+implementation. Task 2.8.3B was separately authorized and is implemented
+and locally accepted by the owner at 547 tests in 34 suites.
 Production provisioning capabilities remain unapproved. Task 2.8.2 is locally
 accepted at 521 tests in 33 suites. Hosted CI and merge remain pending.
 
@@ -673,7 +674,7 @@ under the established lock order.
   checks and add a real verifier test for unauthorized EXECUTE on a
   synthetic definer. No new permitted function or privilege expectation.
 
-### Task 2.8.3B implementation proposal
+### Task 2.8.3B implementation and verification
 
 - Add `src/modules/onboarding/tenant-provisioning.service.ts` as the
   internal transaction core with explicit collaborator injection and a
@@ -684,11 +685,10 @@ under the established lock order.
   for the two fixed onboarding actions and reuse its system grant event.
 - Add `test/tenant-provisioning.database-spec.ts` and a test-only proof
   harness under `test/fixtures/`, using the existing guarded fixture helper
-  and owned IDs. Extend `scripts/database-negative-check.mjs` and
-  `test/rls.database-spec.ts` for the effective privilege, context and
-  function rejection cases. Touch `runtime-identity.ts` only if testing
-  reveals a concrete verifier coverage gap. Update ONBOARDING, TESTING
-  and PROGRESS with observations.
+  and owned IDs. `scripts/database-negative-check.mjs` covers effective
+  privilege, forged context and unauthorized function access. The application
+  test checks that Nest cannot resolve the core and the registration route is
+  absent. The existing runtime verifier already detects the injected faults.
 - Run real PostgreSQL 18 verification both from a representative
   six-migration data snapshot upgraded to migration 7 and from a fresh
   actual CI bootstrap. Compare data, ACLs, ownership and exact checksums of
@@ -698,6 +698,14 @@ under the established lock order.
   quality gates and require hosted CI before merge. Scope adds no SQL
   migration, production database grant, cluster role, dependency or
   historical bootstrap change.
+
+Local acceptance passed 547 tests in 34 suites, including 25 new real
+PostgreSQL cases. The PostgreSQL and Redis job paths ran on owned alternate
+loopback ports in a scratch copy after the Linux image downloads stalled.
+Only target literals and the Redis test project name needed adaptation.
+The executed SQL, migration files, provisioning core and security policies
+matched the working tree. The exact default-port Linux reproduction remains
+a hosted CI check on the new revision.
 
 Migration 7 still refuses `INITIAL_OWNER` rows. Keep public and production
 self-service, controlled initiation, first-owner activation and invitation

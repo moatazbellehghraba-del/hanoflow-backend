@@ -3,7 +3,7 @@
 **Product:** HanoFlow (working name), by HanoLink  
 **Snapshot:** 2026-12-02 | **Document version:** 1.2
 
-**Current milestone:** Task 2.8.3A design approved for test-only implementation
+**Current milestone:** Task 2.8.3B locally accepted, hosted Linux CI pending
 
 **Purpose:** Living roadmap and handoff reference for the founder, ChatGPT, Codex and Claude Code.
 
@@ -105,6 +105,11 @@ has 521 passing tests across 33 suites. Hosted verification remains pending.
 
 **Branch** `feature/tenant-onboarding` · **Base** `e81956b` · **Status** Architecture approved. The privileged capability design remains open.
 
+PR #7 remains open and unmerged. Its clean checkpoint `3a95c98` passed
+`checks`, `database` and `redis` in hosted run 47367246884. GitHub reported
+it mergeable without conflicts at verification on 2026-12-04.
+[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Checkpoint CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47367246884)
+
 PR #6 merged at `e81956b4d12c4a3265e779e7062f9ad09fadf004` on 2026-12-02.
 Backend CI run 46887571853 passed `checks`, `database` and `redis` on
 `a185010`. The initial failure and staged bootstrap correction are recorded
@@ -121,18 +126,18 @@ current tenant selection intact. Membership restoration remains separate.
 
 ### Task 2.8 subtasks
 
-| Task   | Deliverable and dependency                                                                                                                                                        |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2.8.1  | Architecture and business rules approved.                                                                                                                                         |
-| 2.8.2  | Invitation persistence and default-deny RLS locally accepted. Hosted CI and merge pending.                                                                                        |
-| 2.8.3A | Security design approved for strictly test-only implementation.                                                                                                                   |
-| 2.8.3B | Awaiting instruction to start. Preserve test-only proof minting, exact proof binding, actual fixture identity checks, production module isolation and existing role provisioning. |
-| 2.8.4  | Internal self-service foundation after provisioning. Live registration requires 2.9 proof and 2.10 delivery.                                                                      |
-| 2.8.5  | Internal controlled onboarding after provisioning. Live platform access requires 2.11 authorization and MFA.                                                                      |
-| 2.8.6  | Invitation management using current tenant RBAC and guarded delivery fixtures.                                                                                                    |
-| 2.8.7  | Atomic acceptance after provisioning, management and approval of the recipient access path.                                                                                       |
-| 2.8.8  | Protected REST/GraphQL integration for reviewed operations.                                                                                                                       |
-| 2.8.9  | Real-service, fresh/upgrade database, security, hosted CI and documentation gates.                                                                                                |
+| Task   | Deliverable and dependency                                                                                            |
+| ------ | --------------------------------------------------------------------------------------------------------------------- |
+| 2.8.1  | Architecture and business rules approved.                                                                             |
+| 2.8.2  | Invitation persistence and default-deny RLS locally accepted. Hosted CI and merge pending.                            |
+| 2.8.3A | Security design approved for strictly test-only implementation.                                                       |
+| 2.8.3B | Test-only transaction core locally accepted at 547 tests in 34 suites. Hosted Linux CI on the new changes is pending. |
+| 2.8.4  | Internal self-service foundation after provisioning. Live registration requires 2.9 proof and 2.10 delivery.          |
+| 2.8.5  | Internal controlled onboarding after provisioning. Live platform access requires 2.11 authorization and MFA.          |
+| 2.8.6  | Invitation management using current tenant RBAC and guarded delivery fixtures.                                        |
+| 2.8.7  | Atomic acceptance after provisioning, management and approval of the recipient access path.                           |
+| 2.8.8  | Protected REST/GraphQL integration for reviewed operations.                                                           |
+| 2.8.9  | Real-service, fresh/upgrade database, security, hosted CI and documentation gates.                                    |
 
 Each forward migration requires a representative existing database upgrade
 and fresh hosted bootstrap verification. Preserve the four pinned historical
@@ -141,9 +146,9 @@ restricted migrator. Verify ledger checksums, interrupted initialization safety,
 actual restricted privileges, FORCE RLS and green hosted checks before merge.
 [Architecture and acceptance plan](docs/architecture/ONBOARDING.md)
 
-The 2.8.3B proposal reuses the existing seven-role catalog and tests the
-exact creation and activation write sets under real PostgreSQL. The
-production privilege delta is empty. A real production capability awaits
+The 2.8.3B core reuses the existing seven-role catalog. Local real PostgreSQL
+verification covered fresh and upgraded databases on private alternate
+loopback ports. The production privilege delta is empty. A real production capability awaits
 independent mailbox and identity proof, delivery and platform authority
 from Tasks 2.9–2.11 as applicable. The current invitation migration continues
 to reject initial-owner rows.

@@ -1,5 +1,59 @@
 # Development progress
 
+## Task 2.8.3B test-only transaction core — 2026-12-04
+
+Implemented pending creation and first-owner activation in the caller-owned
+transaction. The synthetic proof issuer lives under `test/`, binds exact
+operation, actor, owner, tenant, normalized creation input, correlation and
+lifetime, and issues proofs only for run-owned IDs. The core checks the
+transaction's actual fixture database and role. Production Nest cannot resolve
+it. No production role, ACL, policy, SQL function or invitation capability
+was added. The existing standalone catalog bootstrap passed its creation,
+idempotency, active-match and drift checks.
+
+The owner locally accepted Task 2.8.3B based on **547 passing tests across
+34 suites.** Offline and HTTP 275, real PostgreSQL
+231, authentication 30, Redis 11. All 25 provisioning cases also passed on
+the upgraded database. The verifier rejected 32 privilege and catalog faults
+and six forged-context writes under runtime and bootstrap. The indexed
+credential probe passed all 12 selective cases and verified restoration.
+Prisma validation and generation, production build, lint, and typecheck
+passed.
+
+Fresh preparation ran the four pinned administrator migrations followed by
+restricted migrations 5–7 and a no-op redeploy. The six-to-seven upgrade
+preserved the synthetic owner workspace and all twelve preexisting table
+snapshots. Both paths matched all seven checksums, had thirteen ENABLE/FORCE
+RLS tables and had no Prisma schema drift. The schema dumps, role attributes
+and database ACLs matched across paths. Interrupted initialization rejected
+unexpected roles, files and an occupied target. A deliberately failed second
+database left only the first four migrations and refused both retry paths.
+
+The local run used Windows Node 24.22.3 and owned PostgreSQL 18 and Redis
+containers on alternate loopback ports. Scratch copies changed only test
+endpoint and Compose project literals. The Linux image downloads stalled.
+The default-port Linux workflow on the new changes remains pending in hosted
+CI. The prior green run applies to checkpoint `3a95c98`.
+
+Removed the three PostgreSQL clusters, private runner, Redis container and
+volume, networks and scratch files. The original PostgreSQL and Redis
+containers kept their IDs, start times, mounts and healthy states. The
+workspace dependency directory and all seven SQL migration files were
+preserved.
+
+Task 2.8.4 should review the self-service intent and proof boundary, durable
+creator attribution and user-serialized quota before implementing its
+foundation. Public registration and production provisioning remain gated.
+
+## Task 2.8.3B starting checkpoint — 2026-12-04
+
+The working tree was clean on `feature/tenant-onboarding` at `3a95c98`.
+GitHub confirmed PR #7 open, unmerged and conflict-free with all three jobs
+passing on the exact checkpoint in run 47367246884. The baseline is
+521 locally accepted tests in 33 suites and seven matching migration
+checksums.
+[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Checkpoint CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47367246884)
+
 ## Task 2.8.3A provisioning capability design — 2026-12-02
 
 The owner locally accepted Task 2.8.2 at 521 tests across 33 suites. Hosted
