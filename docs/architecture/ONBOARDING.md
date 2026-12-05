@@ -704,10 +704,186 @@ PostgreSQL cases. The PostgreSQL and Redis job paths ran on owned alternate
 loopback ports in a scratch copy after the Linux image downloads stalled.
 Only target literals and the Redis test project name needed adaptation.
 The executed SQL, migration files, provisioning core and security policies
-matched the working tree. The exact default-port Linux reproduction remains
-a hosted CI check on the new revision.
+matched the working tree. The later hosted Linux workflow passed on checkpoint
+`290c707` in run 47392069001, with PR #7 still open and unmerged.
 
 Migration 7 still refuses `INITIAL_OWNER` rows. Keep public and production
 self-service, controlled initiation, first-owner activation and invitation
 redemption unavailable in 2.8.3B. Later approval gates are the Task 2.9 proof and
 identity rules, Task 2.10 secret delivery and Task 2.11 typed platform authority.
+
+## Task 2.8.4A self-service security and persistence design
+
+**Status** Task 2.8.4A approved on 2026-12-05. The clean
+`feature/tenant-onboarding` checkpoint `290c707` contains implementation
+`a8978ec` and the corrective test commit. Hosted run 47392069001 passed
+`checks`, `database` and `redis` on that revision. PR #7 remains open and
+unmerged. The baseline is 547 local tests across 34 suites and seven unchanged
+migrations. The earlier local run used a Windows scratch copy on alternate
+ports. The hosted result is separate evidence for the committed Linux run.
+[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Hosted CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47392069001)
+
+### Creator record and quota
+
+A nullable immutable creator and origin on Tenant would save a join. It
+would also put attribution beside ordinary tenant reads and require separate
+receipt storage or more Tenant columns for retry reconciliation. Prefer a
+dedicated `SelfServiceCompanyCreation` record as both immutable creator
+attribution and the narrowly scoped completion receipt.
+
+| Field or constraint                   | Proposed contract                                                                                                                                         |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tenantId` UUID primary key           | FK to Tenant.id, ON UPDATE/DELETE RESTRICT. Exactly one self-service receipt per tenant.                                                                  |
+| `creatorUserId` UUID required         | FK to User.id, ON UPDATE/DELETE RESTRICT. The verified creator at completion.                                                                             |
+| `attemptId` UUID unique, required     | Server-generated registration attempt identifier bound by the proof. It carries no authentication authority.                                              |
+| `completedAt` timestamptz(3) required | Database-generated completion time.                                                                                                                       |
+| Creator index                         | B-tree on `(creatorUserId, tenantId)` supports creator lookups and bounded quota counts.                                                                  |
+| Immutability                          | Insert-only capability. Proposed SECURITY INVOKER trigger rejects UPDATE and DELETE. Keep FK references restricted and verify trigger execution and ACLs. |
+
+A receipt establishes self-service origin. Controlled onboarding will have
+its own approved attribution path. Absence of a receipt means historical
+or otherwise unattributed origin, so existing tenants stay untouched and
+are excluded from this quota. Never infer creators from current OWNERs,
+membership history, or audits. Ownership transfers, membership removal,
+tenant suspension and user deactivation preserve the receipt. User
+deactivation blocks future creation and leaves existing attribution intact.
+
+The approved default for `SELF_SERVICE_COMPANY_LIMIT` is `3`. Task 2.8.4C
+must propose a reasonable upper bound and obtain review before finalizing
+the configuration. Coordinate approved changes across callers. Reserve capacity by locking the exact
+User row before the indexed, bounded count. Count committed self-service
+receipts for that creator and stop once the configured limit is reached.
+Read after locking under READ COMMITTED. Every writer of this receipt must
+take that same lock, so a concurrent request sees the prior committed
+receipt or the capacity returned by rollback. A lower limit gates new
+creation without changing existing companies. A higher limit permits
+more creation on subsequent attempts.
+
+The owner approved counting all completed self-service receipts, including
+CLOSED companies. Ownership transfers, membership removal, and suspension
+release no capacity. Historical companies without verified receipts and
+controlled onboarding are excluded. Retain receipts initially, with formal
+retention and erasure review before production.
+
+### Proof and identity flows
+
+Normalize company details before issuing the attempt. Trim the name, require
+1–200 characters and reject controls. Require a lowercase ASCII slug,
+1–100 characters, with alphanumeric segments separated by single hyphens.
+Use the existing PostgreSQL canonical email algorithm and bytewise equality.
+Bind the server-minted proof to the exact registration-completion purpose,
+attempt UUID, canonical email, normalized name and slug, preallocated tenant
+UUID, identity branch, expiry and verification version. For an existing
+account bind the exact User and current Session IDs plus context version.
+For a new account bind a server-allocated User UUID and fresh mailbox proof.
+A password is supplied at completion, hashed with the existing bounded
+policy outside database locks, and never placed in proof, receipt or audit.
+A wrong purpose, copied or substituted test proof, expired proof, stale
+session or changed eligibility fails closed.
+
+- **Existing ACTIVE verified user.** Require current authentication as that
+  user and purpose-specific mailbox proof. Revalidate the persisted identity
+  and session under lock. Keep credentials, memberships and session state
+  intact except for the new company's membership.
+- **New user.** Require fresh mailbox proof and the chosen password. Create
+  the ACTIVE verified User and its PasswordCredential atomically with the
+  company. PostgreSQL's existing canonical-email unique constraint arbitrates
+  same-address races. A uniqueness loss rolls back all writes and requires
+  the authenticated existing-user flow. It never updates the winning account.
+- **Existing PENDING user.** Direct the claimant to the separately reviewed
+  2.9 completion flow. SUSPENDED and DEACTIVATED users remain ineligible.
+  Public acknowledgements remain uniform to preserve account privacy.
+- **Slug collision.** The existing global unique slug constraint arbitrates
+  races, including closed tenants. Roll back and return a conflict only to a
+  proven claimant. A different slug needs a newly bound intent.
+
+### Exact transaction order and retry semantics
+
+1. Validate the proof envelope and inputs, resolve candidate identity without
+   treating lookup as authentication, and hash only on the new-user path
+   before taking contested locks. Bind the successful hash privately to
+   that exact new-user completion.
+2. In one READ COMMITTED transaction, lock User first. For a new identity,
+   INSERT User under canonical uniqueness to obtain the equivalent exclusive
+   write boundary, then insert the prepared credential. On the existing
+   path lock Session next and recheck identity, verification and session
+   consistency. Resolve any receipt by the bound attempt and creator. Lock
+   or reserve the purpose-specific proof row after User and Session, before
+   Tenant locks, and recheck expiry using database wall time. Task 2.9 must
+   adopt this order for its proof writers or return it for review.
+3. Count the creator's receipts under the User lock. Invoke the existing
+   test-only `createPendingIn` and `activateFirstOwnerIn` in the same
+   transaction with distinct operation authorizations derived from the
+   same validated intent. Preserve ordered Tenant and Membership locking
+   and the existing eligible OWNER check. Insert the completion receipt
+   and consume the proof within this transaction. Pending creation, role
+   initialization, owner assignment and activation audits are correlated.
+   The verified creator is the named actor on creation and activation.
+   The catalog and initial grant retain their approved system attribution.
+4. Return only safe committed tenant information. On any validation, lock,
+   uniqueness, quota, audit or write failure abort the whole transaction,
+   including receipt and proof consumption. Retain 750 ms lock, 1 s
+   acquisition, 2 s statement and 5 s transaction budgets. Post-commit use
+   existing login or existing session, followed by explicit tenant
+   selection using its established credential and context contract.
+
+An exact replay can recover a receipt only after independently revalidating
+the claimant and the original attempt binding. A consumed proof or attempt
+UUID alone is insufficient. Compare the trusted original intent retained by
+2.9 before returning a prior result. A new-user retry after an ambiguous
+commit signs in as the newly created account and uses an approved receipt
+reconciliation path. Never infer success from an existing slug, email or
+owner membership. Keep conflict and transient errors controlled and preserve
+the caller's responsibility to abort on any core error.
+
+### Task 2.8.4B persistence boundary
+
+Implemented, locally verified and locally accepted after source review on
+2026-12-05 with 567 passing tests across 35 suites, including
+20 new persistence cases. Fresh deployment and the seven-to-eight upgrade
+matched schema and security catalogs. The upgrade preserved existing records
+and inserted zero historical receipts. These results used a Windows scratch
+copy and isolated alternate ports. Exact hosted Linux CI and merge remain
+pending for 2.8.4B. Production provisioning and receipt access remain
+unauthorized. Task 2.8.4C has not started.
+
+The creator-index test demonstrates index usability with sequential scans
+disabled. Production performance remains unmeasured. The referenced
+identifier-update tests exercise existing immutability protection, and the
+migration explicitly declares ON UPDATE RESTRICT. The catalog verifier
+checks the specified invariants and the tested drift cases. Detection of
+arbitrary catalog changes remains unproven. The initial GraphQL setup
+timeout cleared on retry with the original timeout.
+
+Migration 8 adds the receipt with the approved keys, creator index and
+immutability trigger. `completedAt` records the start of the INSERT statement
+from PostgreSQL's `statement_timestamp()`, stored at millisecond precision.
+It records neither request start nor transaction commit time. The guarded
+fixture can read the row and insert its three UUID fields. PostgreSQL supplies
+the timestamp. Receipt test writes roll back. The restricted migrator owns
+the table and the SECURITY INVOKER trigger function. Production policies
+and grants remain empty.
+
+### Task 2.8.4C review conditions
+
+- Reconcile registration proof row locking with the global lock order and
+  Task 2.9 before implementation.
+- Require independent claimant authentication and exact original-intent
+  verification to reconcile a completed receipt.
+- Under READ COMMITTED, take the creator's User lock before a bounded,
+  indexed count. Propose a reasonable upper configuration bound for review.
+- Roll back identity, credential, tenant, membership, role, receipt, proof
+  consumption and audit writes atomically.
+- Mint synthetic proofs only under `test/` and test last-slot contention,
+  rollback, existing and new identities, and production isolation.
+
+Production execution needs separate approval for an exact RLS and column
+matrix covering creator receipt COUNT/INSERT, proof lookup and consumption,
+new User/credential creation and the existing provisioning writes. The
+migration proposal adds no production grants, policies, roles, privileged
+functions or clients. Task 2.9 owns real identity and mailbox proof, Task
+2.10 owns delivery, and Task 2.11 owns platform authorization and MFA.
+Public registration and INITIAL_OWNER persistence remain unavailable.
+
+Reserved slugs, legal-entity deduplication and the production retention and
+erasure policy remain review items before public rollout.

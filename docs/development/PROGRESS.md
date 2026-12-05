@@ -1,5 +1,83 @@
 # Development progress
 
+## Task 2.8.4B creation receipt persistence — 2026-12-05
+
+The owner approved immutable self-service receipts, a future configurable
+default quota of three, and retention through company closure, suspension,
+owner transfer and membership removal. Historical companies without receipts
+and controlled onboarding remain outside the quota. Retention and erasure
+require review before production. This slice implements persistence only.
+
+Migration `20261205120000_self_service_company_creation` has SHA-256
+`03a616ec6958d4d78c8c9965a344520a4f31323447e82dc4289c336ec432b7dc`.
+The four-column table has restricted User and Tenant references, unique
+tenant and attempt identifiers, a creator B-tree and an INSERT-statement
+timestamp. ENABLE and FORCE RLS apply with zero production policies or grants.
+The guarded fixture receives SELECT and column INSERT on the three IDs.
+The runtime verifier pins the schema, ACLs, policies and invoker trigger.
+Fault injection rejected 44 unsafe configurations and ten receipt statements
+under forged runtime and bootstrap contexts. Two rollback-only administrator
+operations proved the trigger rejected UPDATE and DELETE independently of
+fixture ACLs. Fixture development CONNECT and three ledger UPDATE attempts
+were denied.
+
+Fresh preparation applied migrations 1–4 as administrator and 5–8 as
+restricted migrator. All eight ledger rows finished with matching hashes and
+redeploy was a no-op. The representative seven-to-eight upgrade preserved
+all thirteen previous table snapshots, including the synthetic owner
+workspace and invitation. It created no historical receipts. Both paths
+matched schema dumps, owner, role and ACL evidence. Concurrent initialization,
+nonempty targets, unexpected roles and credential files were refused. A
+failure on the second database left the first four migrations and both
+partial-state retries were refused.
+
+**567 tests passed in 35 suites.** Offline and HTTP 275, real PostgreSQL 251,
+authentication 30, Redis 11. All 20 receipt tests also passed on the upgrade
+path. The 12 applied indexed credential cases passed and rolled back.
+Prisma validation, generation and schema diff, lint, typecheck, production
+build, formatting and Git whitespace checks passed. An initial GraphQL
+setup timeout cleared on retry with the original timeout.
+
+The local run used Windows Node 24.22.3 with PostgreSQL 18 and Redis on
+isolated alternate loopback ports 15434 and 16381. Scratch copies adapted
+port and Redis project literals. The cached Node and Prisma tooling was
+Windows-only and a Linux runner image was unavailable locally. Hosted
+Linux CI on 2.8.4B remains pending. All task-owned containers, networks,
+the Redis test volume and scratch files were removed. The existing
+services retained their IDs, start times, mounts and healthy states.
+
+Task 2.8.4A is approved. After source review of the migration, verifier and
+receipt tests, the owner locally accepted the implemented and verified
+Task 2.8.4B. Hosted Linux CI and merge remain pending. Production
+provisioning and receipt access remain unauthorized.
+
+The creator-index case demonstrates usability with sequential scans disabled.
+It provides no production performance measurement. The identifier-update
+cases exercise the existing immutability protection, and the migration
+explicitly declares ON UPDATE RESTRICT. The verifier evidence covers the
+specified catalog checks and injected faults.
+
+Task 2.8.4C has not started and requires separate approval for test-only
+orchestration and quota enforcement. The lock order, receipt reconciliation,
+configuration bound, atomic rollback and proof isolation review conditions
+are recorded in the architecture.
+[Receipt architecture and next review](../architecture/ONBOARDING.md#task-284b-persistence-boundary)
+
+## Task 2.8.4A self-service design — 2026-12-05
+
+Verified the clean, synchronized `feature/tenant-onboarding` checkpoint
+`290c707`, following implementation `a8978ec`. PR #7 is open and unmerged.
+Hosted run 47392069001 passed checks, database and redis on that revision.
+The retained local baseline is 547 tests across 34 suites. All seven migration
+checksums matched. The earlier Windows scratch run remains separate evidence.
+[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Checkpoint CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47392069001)
+
+Designed a dedicated immutable creator receipt, user-serialized quota, and
+proof-bound self-service completion using the test-only provisioning core.
+Owner review is pending on counted closures, historical attribution and
+retention. Task 2.8.4B and production capabilities await approval.
+[Self-service design](../architecture/ONBOARDING.md#task-284a-self-service-security-and-persistence-design)
+
 ## Task 2.8.3B test-only transaction core — 2026-12-04
 
 Implemented pending creation and first-owner activation in the caller-owned

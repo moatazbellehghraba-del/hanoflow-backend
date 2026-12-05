@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { verifyAuthLookupContract } from './auth-lookup-contract.js';
+import { verifyCreationReceiptContract } from './creation-receipt-contract.js';
 
 export class DatabaseSecurityConfigurationError extends Error {
   constructor() {
@@ -112,7 +113,11 @@ export async function verifyRuntimeIdentity(db: PrismaClient): Promise<void> {
             AND tgfoid=to_regprocedure('hf_security.enforce_invitation_lifecycle()'))
           FROM pg_trigger WHERE tgrelid=t.oid AND NOT tgisinternal))
       AS safe FROM pg_roles r WHERE r.rolname=current_user`;
-    if (rows.length !== 1 || rows[0]?.safe !== true)
+    if (
+      rows.length !== 1 ||
+      rows[0]?.safe !== true ||
+      !(await verifyCreationReceiptContract(db))
+    )
       throw new DatabaseSecurityConfigurationError();
   } catch (error) {
     if (

@@ -27,6 +27,7 @@ const tables = [
   'RefreshToken',
   'Role',
   'RolePermission',
+  'SelfServiceCompanyCreation',
   'Session',
   'Tenant',
   'TenantInvitation',
@@ -208,7 +209,7 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
       });
     expect(await denied(attempt())).toBe(true);
   });
-  it('enables and forces RLS on exactly thirteen application tables with migration ownership', async () => {
+  it('enables and forces RLS on exactly fourteen application tables with migration ownership', async () => {
     const r = await runtime.$queryRaw<
       Array<{ name: string; enabled: boolean; forced: boolean; owner: string }>
     >`SELECT c.relname name,c.relrowsecurity enabled,c.relforcerowsecurity forced,pg_get_userbyid(c.relowner) owner FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relname<>'_prisma_migrations' ORDER BY c.relname COLLATE "C"`;
@@ -248,7 +249,7 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
         source: string;
       }>
     >`SELECT proname name,prosecdef definer,proconfig config,prosrc source FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='hf_security' ORDER BY proname`;
-    expect(f).toHaveLength(8);
+    expect(f).toHaveLength(9);
     expect(
       f.every(
         (x) =>

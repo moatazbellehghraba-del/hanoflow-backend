@@ -257,6 +257,36 @@ async function restored(db = c) {
   );
   const fixturePredicate = "(current_database() = 'hanoflow_test'::name)";
   assert(
+    JSON.stringify(
+      ps.filter((p) => p.tablename === 'SelfServiceCompanyCreation'),
+    ) ===
+      JSON.stringify(
+        applied
+          ? [
+              {
+                tablename: 'SelfServiceCompanyCreation',
+                policyname: 'fixture_receipt_insert',
+                permissive: 'PERMISSIVE',
+                roles: '{hanoflow_test_fixture}',
+                cmd: 'INSERT',
+                qual: null,
+                with_check: fixturePredicate,
+              },
+              {
+                tablename: 'SelfServiceCompanyCreation',
+                policyname: 'fixture_receipt_select',
+                permissive: 'PERMISSIVE',
+                roles: '{hanoflow_test_fixture}',
+                cmd: 'SELECT',
+                qual: fixturePredicate,
+                with_check: null,
+              },
+            ]
+          : [],
+      ),
+    'Creation receipt fixture policies restored',
+  );
+  assert(
     JSON.stringify(invitationPolicies) ===
       JSON.stringify(
         applied
@@ -276,8 +306,14 @@ async function restored(db = c) {
     'Invitation fixture policy restoration',
   );
   assert(
-    JSON.stringify(ps.filter((p) => p.tablename !== 'TenantInvitation')) ===
-      JSON.stringify(baseline.policies),
+    JSON.stringify(
+      ps.filter(
+        (p) =>
+          !['TenantInvitation', 'SelfServiceCompanyCreation'].includes(
+            p.tablename,
+          ),
+      ),
+    ) === JSON.stringify(baseline.policies),
     'Policy restoration',
   );
   assert(
@@ -289,7 +325,15 @@ async function restored(db = c) {
       'SELECT migration_name,checksum,finished_at,rolled_back_at FROM "_prisma_migrations"',
     )
   ).rows.filter((m) => !m.rolled_back_at);
-  assert(ms.length === (applied ? 7 : 5), 'Unexpected migration count');
+  assert(ms.length === (applied ? 8 : 5), 'Unexpected migration count');
+  if (applied)
+    assert(
+      ms.some(
+        (m) =>
+          m.migration_name === '20261205120000_self_service_company_creation',
+      ),
+      'Missing creation receipt migration',
+    );
   if (applied)
     assert(
       ms.some(

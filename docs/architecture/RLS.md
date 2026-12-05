@@ -1,5 +1,16 @@
 # Restricted PostgreSQL runtime and RLS — Task 2.6
 
+## Task 2.8.4B creation receipt persistence
+
+`SelfServiceCompanyCreation` is the fourteenth ENABLE/FORCE RLS table.
+Migration 8 gives ownership to the existing restricted migrator by creating
+the table under that login. It creates no policies or application grants.
+The separate test fixture setup adds one SELECT policy, one INSERT policy,
+table SELECT and column INSERT on the three UUID fields in `hanoflow_test`.
+The verifier pins the expected columns, defaults, keys, indexes, owner, ACLs,
+policies and the SECURITY INVOKER UPDATE/DELETE trigger and function.
+[Receipt persistence boundary](ONBOARDING.md#task-284b-persistence-boundary)
+
 ## Task 2.8.2 invitation persistence
 
 `TenantInvitation` is the thirteenth ENABLE/FORCE RLS table and is owned by

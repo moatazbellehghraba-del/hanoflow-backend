@@ -186,12 +186,31 @@ async function invitationFixtures(test) {
   );
 }
 
+async function creationReceiptFixtures(test) {
+  const { rows } = await test.query(
+    `SELECT NOT has_database_privilege(r.oid,'hanoflow','CONNECT')
+         AND NOT EXISTS (SELECT FROM pg_auth_members WHERE member=r.oid)
+         AND NOT (r.rolcreaterole OR r.rolcreatedb OR r.rolreplication) AS safe
+       FROM pg_roles r WHERE r.rolname='hanoflow_test_fixture'`,
+  );
+  if (rows[0]?.safe !== true) fail();
+  await test.query(
+    `CREATE POLICY fixture_receipt_select ON public."SelfServiceCompanyCreation"
+       FOR SELECT TO hanoflow_test_fixture USING (current_database()='hanoflow_test');
+     CREATE POLICY fixture_receipt_insert ON public."SelfServiceCompanyCreation"
+       FOR INSERT TO hanoflow_test_fixture WITH CHECK (current_database()='hanoflow_test');
+     GRANT SELECT,INSERT ("tenantId","creatorUserId","attemptId")
+       ON public."SelfServiceCompanyCreation" TO hanoflow_test_fixture`,
+  );
+}
+
 async function main() {
   if (
     ![
       'prepare-test',
       'test-fixtures',
       'test-invitation-fixtures',
+      'test-creation-receipt-fixtures',
       'development',
     ].includes(action)
   )
@@ -308,7 +327,8 @@ async function main() {
       );
     } else if (
       action === 'test-fixtures' ||
-      action === 'test-invitation-fixtures'
+      action === 'test-invitation-fixtures' ||
+      action === 'test-creation-receipt-fixtures'
     ) {
       const fixtureRoles = (
         await test.query(
@@ -342,7 +362,10 @@ async function main() {
             'GRANT SELECT ON public."_prisma_migrations" TO hanoflow_test_fixture',
           );
         }
-        await invitationFixtures(test);
+        if (action !== 'test-creation-receipt-fixtures')
+          await invitationFixtures(test);
+        if (action !== 'test-invitation-fixtures')
+          await creationReceiptFixtures(test);
         await test.query('COMMIT');
       } catch (e) {
         await test.query('ROLLBACK');

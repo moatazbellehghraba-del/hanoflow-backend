@@ -100,7 +100,7 @@ Verify that a second deployment reports no pending migrations and that repeat
 preparation refuses the initialized target. Continue through fixture policies,
 build, database acceptance, marked Redis authentication and the applied indexed
 lookup gate. Local acceptance of bootstrap changes requires this fresh run.
-The real database suites check the seven checksums, table and schema ownership,
+The real database suites check the eight checksums, table and schema ownership,
 migrator privileges, role memberships and FORCE RLS.
 
 ### Tenant invitation persistence
@@ -129,6 +129,19 @@ forged runtime and bootstrap contexts, and rejects otherwise unauthorized
 effective grants or executable definer behavior in rolled-back test
 transactions. The offline HTTP suite checks production module and route
 isolation.
+
+### Self-service creation receipts
+
+After migration 8, the fresh gate uses `node scripts/database-security.mjs test-fixtures`.
+An isolated seven-migration test database with the existing fixture policies
+uses `node scripts/database-security.mjs test-creation-receipt-fixtures` after
+the upgrade. The focused command is
+`npm run test:db -- --testPathPatterns=self-service-company-creation.database-spec`.
+The fixture suite rolls back its rows. The negative verifier proves the trigger
+blocks UPDATE and DELETE in a rollback-only administrator transaction with
+the trigger still active and the table ACLs and RLS unchanged. It also checks
+receipt access denial under forged runtime and bootstrap contexts and detects
+injected catalog drift.
 
 ## Password tests and benchmarks
 

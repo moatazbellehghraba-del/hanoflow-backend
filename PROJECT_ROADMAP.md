@@ -3,7 +3,7 @@
 **Product:** HanoFlow (working name), by HanoLink  
 **Snapshot:** 2026-12-02 | **Document version:** 1.2
 
-**Current milestone:** Task 2.8.3B locally accepted, hosted Linux CI pending
+**Current milestone:** Task 2.8.4B locally accepted after source review, hosted CI and merge pending
 
 **Purpose:** Living roadmap and handoff reference for the founder, ChatGPT, Codex and Claude Code.
 
@@ -105,10 +105,9 @@ has 521 passing tests across 33 suites. Hosted verification remains pending.
 
 **Branch** `feature/tenant-onboarding` · **Base** `e81956b` · **Status** Architecture approved. The privileged capability design remains open.
 
-PR #7 remains open and unmerged. Its clean checkpoint `3a95c98` passed
-`checks`, `database` and `redis` in hosted run 47367246884. GitHub reported
-it mergeable without conflicts at verification on 2026-12-04.
-[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Checkpoint CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47367246884)
+PR #7 remains open and unmerged. The synchronized Task 2.8.3 checkpoint
+`290c707` passed `checks`, `database` and `redis` in hosted run 47392069001.
+[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Checkpoint CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47392069001)
 
 PR #6 merged at `e81956b4d12c4a3265e779e7062f9ad09fadf004` on 2026-12-02.
 Backend CI run 46887571853 passed `checks`, `database` and `redis` on
@@ -126,18 +125,20 @@ current tenant selection intact. Membership restoration remains separate.
 
 ### Task 2.8 subtasks
 
-| Task   | Deliverable and dependency                                                                                            |
-| ------ | --------------------------------------------------------------------------------------------------------------------- |
-| 2.8.1  | Architecture and business rules approved.                                                                             |
-| 2.8.2  | Invitation persistence and default-deny RLS locally accepted. Hosted CI and merge pending.                            |
-| 2.8.3A | Security design approved for strictly test-only implementation.                                                       |
-| 2.8.3B | Test-only transaction core locally accepted at 547 tests in 34 suites. Hosted Linux CI on the new changes is pending. |
-| 2.8.4  | Internal self-service foundation after provisioning. Live registration requires 2.9 proof and 2.10 delivery.          |
-| 2.8.5  | Internal controlled onboarding after provisioning. Live platform access requires 2.11 authorization and MFA.          |
-| 2.8.6  | Invitation management using current tenant RBAC and guarded delivery fixtures.                                        |
-| 2.8.7  | Atomic acceptance after provisioning, management and approval of the recipient access path.                           |
-| 2.8.8  | Protected REST/GraphQL integration for reviewed operations.                                                           |
-| 2.8.9  | Real-service, fresh/upgrade database, security, hosted CI and documentation gates.                                    |
+| Task   | Deliverable and dependency                                                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.8.1  | Architecture and business rules approved.                                                                                                                    |
+| 2.8.2  | Invitation persistence and default-deny RLS locally accepted. Hosted CI and merge pending.                                                                   |
+| 2.8.3A | Security design approved for strictly test-only implementation.                                                                                              |
+| 2.8.3B | Test-only core accepted at checkpoint `290c707` with local and hosted verification. Merge pending.                                                           |
+| 2.8.4A | Receipt and quota design approved. Closed companies count, historical and controlled companies are excluded, and retention review precedes production.       |
+| 2.8.4B | Immutable receipt persistence implemented, locally verified and locally accepted after source review at 567 tests in 35 suites. Hosted CI and merge pending. |
+| 2.8.4C | Not started. Test-only orchestration and quota implementation require separate approval. Production provisioning and receipt access remain unauthorized.     |
+| 2.8.5  | Internal controlled onboarding after provisioning. Live platform access requires 2.11 authorization and MFA.                                                 |
+| 2.8.6  | Invitation management using current tenant RBAC and guarded delivery fixtures.                                                                               |
+| 2.8.7  | Atomic acceptance after provisioning, management and approval of the recipient access path.                                                                  |
+| 2.8.8  | Protected REST/GraphQL integration for reviewed operations.                                                                                                  |
+| 2.8.9  | Real-service, fresh/upgrade database, security, hosted CI and documentation gates.                                                                           |
 
 Each forward migration requires a representative existing database upgrade
 and fresh hosted bootstrap verification. Preserve the four pinned historical

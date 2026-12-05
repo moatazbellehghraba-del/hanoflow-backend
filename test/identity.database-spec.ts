@@ -438,7 +438,7 @@ describe('Core identity schema (guarded real PostgreSQL)', () => {
       ),
     ).toBe(true);
     const rows = history.filter((row) => row.rolled_back_at === null);
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(8);
     expect(rows[0]).toMatchObject({
       migration_name: migrationName,
       checksum: createHash('sha256')
@@ -521,6 +521,18 @@ describe('Core identity schema (guarded real PostgreSQL)', () => {
       rolled_back_at: null,
     });
     expect(rows[6]?.finished_at).toBeInstanceOf(Date);
+    expect(rows[7]).toMatchObject({
+      migration_name: '20261205120000_self_service_company_creation',
+      checksum: createHash('sha256')
+        .update(
+          readFileSync(
+            'prisma/migrations/20261205120000_self_service_company_creation/migration.sql',
+          ),
+        )
+        .digest('hex'),
+      rolled_back_at: null,
+    });
+    expect(rows[7]?.finished_at).toBeInstanceOf(Date);
   });
 
   it('contains exactly the approved tables, checks, indexes and restricted foreign keys', async () => {
@@ -537,6 +549,7 @@ describe('Core identity schema (guarded real PostgreSQL)', () => {
       'RefreshToken',
       'Role',
       'RolePermission',
+      'SelfServiceCompanyCreation',
       'Session',
       'Tenant',
       'TenantInvitation',
@@ -617,6 +630,8 @@ describe('Core identity schema (guarded real PostgreSQL)', () => {
         'TenantInvitation_revoker_fkey',
         'TenantInvitation_tenantId_fkey',
         'TenantInvitation_tenantId_roleCode_fkey',
+        'SelfServiceCompanyCreation_creatorUserId_fkey',
+        'SelfServiceCompanyCreation_tenantId_fkey',
       ]
         .sort()
         .map((conname) => ({ conname, confdeltype: 'r', confupdtype: 'r' })),
@@ -675,6 +690,9 @@ describe('Core identity schema (guarded real PostgreSQL)', () => {
         'TenantInvitation_tenantId_replacesId_key',
         'TenantInvitation_tenantId_status_issuedAt_id_idx',
         'TenantInvitation_tokenDigest_key',
+        'SelfServiceCompanyCreation_attemptId_key',
+        'SelfServiceCompanyCreation_creatorUserId_tenantId_idx',
+        'SelfServiceCompanyCreation_pkey',
         'User_canonicalEmail_key',
         'User_pkey',
       ].sort(),
