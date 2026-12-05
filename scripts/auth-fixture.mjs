@@ -203,7 +203,15 @@ try {
     await client.$queryRaw`SELECT migration_name,checksum,finished_at,rolled_back_at FROM public."_prisma_migrations"`;
   const active = history.filter((row) => row.rolled_back_at === null);
   if (
-    active.length !== 6 ||
+    active.length !== 8 ||
+    !active.some(
+      (row) =>
+        row.migration_name === '20261205120000_self_service_company_creation',
+    ) ||
+    !active.some(
+      (row) =>
+        row.migration_name === '20261202140000_tenant_invitation_foundation',
+    ) ||
     active.some(
       (row) =>
         !row.finished_at ||

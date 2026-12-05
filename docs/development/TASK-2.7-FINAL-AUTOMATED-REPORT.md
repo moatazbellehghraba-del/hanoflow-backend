@@ -8,14 +8,20 @@ push, merge, deployment or Task 2.8.
 
 ## Executive result
 
-**Latest CI bootstrap verification, 2026-12-02.** The database job on PR #6
+**Final status, 2026-12-02.** PR #6 merged into main at
+`e81956b4d12c4a3265e779e7062f9ad09fadf004` at 13:04:23 UTC. Hosted Backend CI
+run 46887571853 succeeded on `a185010` for `checks`, `database` and `redis`.
+The local final baseline is **497 tests in 32 suites**. The earlier manual,
+automated and browser checkpoints below retain their recorded scope and results.
+[PR #6](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/6) · [Backend CI run](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/46887571853)
+
+**CI bootstrap verification, 2026-12-02.** The database job on PR #6
 at `b73ff28` failed when migration 1 required database CREATE after hardening.
 The corrected preparation passed locally from empty PostgreSQL 18 databases.
 All six test migrations finished with their original checksums, all twelve RLS
 tables retained forced policies, and the restricted runtime verifier passed.
 The fresh run passed 497 tests in 32 suites, including the new migrator
 privilege regression. The acceptance totals below describe the earlier run.
-Green hosted CI on the correction and owner merge review remain pending.
 [Fresh database report](TASK-2.7-HOSTED-CI-INVESTIGATION.md)
 
 **All automated checks passed:** 496 existing tests across 32 suites, plus
@@ -23,9 +29,7 @@ Green hosted CI on the correction and owner merge review remain pending.
 The supplemental assertions are not additional Jest tests and are not included
 in the 496 count. No application defect was reproduced.
 
-**Current status (2026-12-02): locally accepted by the owner; CI and merge pending.**
-Task 2.7 is implemented and locally accepted by the owner on 2026-12-02.
-GitHub CI and merge remain pending; Task 2.8 is next planned and has not started.
+**Earlier local acceptance checkpoint, 2026-12-02.**
 Accepted evidence: 496 automated tests/32 suites, 85 supplemental real HTTP
 assertions, 40 preflight/security assertions and 35 real-browser assertions with
 zero failures. Browser: Microsoft Edge 158.0.4370.45, isolated headless context,
@@ -43,7 +47,7 @@ and historical checksums were preserved. No acceptance listeners remain on3000/5
 Merge preparation found two identical authentication CI blocks with duplicate
 auth_redis IDs. The owner-approved correction removed only the second block on
 2026-12-02; local YAML/schema/reference/preservation checks passed. The local CI
-blocker is resolved; GitHub CI and merge remain pending. Production advisory
+blocker was resolved before hosted verification. Production advisory
 GHSA-7mx3-vvmw-hjmv, hosting/TLS/proxy, Secure-cookie verification, compromised-
 password screening, client coordination and operational restrictions remain.
 

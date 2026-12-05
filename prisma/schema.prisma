@@ -43,19 +43,20 @@ enum AuditOutcome {
 
 // Reviewed SQL adds email normalization checks and canonicalEmail COLLATE "C".
 model User {
-  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email              String              @db.VarChar(254)
-  canonicalEmail     String              @unique @db.VarChar(254)
-  status             UserStatus          @default(PENDING)
-  emailVerifiedAt    DateTime?           @db.Timestamptz(3)
-  createdAt          DateTime            @default(now()) @db.Timestamptz(3)
-  updatedAt          DateTime            @default(now()) @updatedAt @db.Timestamptz(3)
-  memberships        Membership[]
-  auditEvents        AuditEvent[]
-  passwordCredential PasswordCredential?
-  sessions           Session[]
-  roleGrants         MembershipRole[]    @relation("RoleGrantActor")
-  roleRemovals       MembershipRole[]    @relation("RoleRemovalActor")
+  selfServiceCompanyCreations SelfServiceCompanyCreation[]
+  id                          String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                       String                       @db.VarChar(254)
+  canonicalEmail              String                       @unique @db.VarChar(254)
+  status                      UserStatus                   @default(PENDING)
+  emailVerifiedAt             DateTime?                    @db.Timestamptz(3)
+  createdAt                   DateTime                     @default(now()) @db.Timestamptz(3)
+  updatedAt                   DateTime                     @default(now()) @updatedAt @db.Timestamptz(3)
+  memberships                 Membership[]
+  auditEvents                 AuditEvent[]
+  passwordCredential          PasswordCredential?
+  sessions                    Session[]
+  roleGrants                  MembershipRole[]             @relation("RoleGrantActor")
+  roleRemovals                MembershipRole[]             @relation("RoleRemovalActor")
 }
 
 enum SessionScope {
@@ -145,33 +146,50 @@ model PasswordCredential {
 
 // Reviewed SQL adds nonblank name and normalized slug checks.
 model Tenant {
-  roles       Role[]
-  sessions    Session[]
-  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name        String       @db.VarChar(200)
-  slug        String       @unique @db.VarChar(100)
-  status      TenantStatus @default(PENDING)
-  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
-  memberships Membership[]
-  auditEvents AuditEvent[]
+  selfServiceCompanyCreation SelfServiceCompanyCreation?
+  invitations                TenantInvitation[]
+  roles                      Role[]
+  sessions                   Session[]
+  id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                       String                      @db.VarChar(200)
+  slug                       String                      @unique @db.VarChar(100)
+  status                     TenantStatus                @default(PENDING)
+  createdAt                  DateTime                    @default(now()) @db.Timestamptz(3)
+  updatedAt                  DateTime                    @default(now()) @updatedAt @db.Timestamptz(3)
+  memberships                Membership[]
+  auditEvents                AuditEvent[]
+}
+
+// Migration SQL protects receipt rows against UPDATE and DELETE.
+model SelfServiceCompanyCreation {
+  tenantId      String   @id @db.Uuid
+  creatorUserId String   @db.Uuid
+  attemptId     String   @unique @db.Uuid
+  completedAt   DateTime @default(dbgenerated("statement_timestamp()")) @db.Timestamptz(3)
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  creator       User     @relation(fields: [creatorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([creatorUserId, tenantId])
 }
 
 // joinedAt is the first join; future reactivation reuses this row.
 // Reviewed SQL enforces removedAt/status consistency and removal chronology.
 model Membership {
-  roles     MembershipRole[]
-  sessions  Session[]
-  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String           @db.Uuid
-  tenantId  String           @db.Uuid
-  status    MembershipStatus @default(ACTIVE)
-  joinedAt  DateTime         @default(now()) @db.Timestamptz(3)
-  removedAt DateTime?        @db.Timestamptz(3)
-  createdAt DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
-  user      User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  issuedInvitations   TenantInvitation[] @relation("InvitationIssuer")
+  revokedInvitations  TenantInvitation[] @relation("InvitationRevoker")
+  acceptedInvitations TenantInvitation[] @relation("InvitationRecipient")
+  roles               MembershipRole[]
+  sessions            Session[]
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId              String             @db.Uuid
+  tenantId            String             @db.Uuid
+  status              MembershipStatus   @default(ACTIVE)
+  joinedAt            DateTime           @default(now()) @db.Timestamptz(3)
+  removedAt           DateTime?          @db.Timestamptz(3)
+  createdAt           DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
+  user                User               @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tenant              Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@unique([tenantId, userId])
   @@unique([tenantId, id])
@@ -200,15 +218,16 @@ enum PermissionScope {
 }
 
 model Role {
-  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId        String           @db.Uuid
+  invitations     TenantInvitation[]
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String             @db.Uuid
   code            RoleTemplate
-  name            String           @db.VarChar(80)
-  templateVersion Int              @default(1)
-  status          RoleStatus       @default(ACTIVE)
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
-  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  name            String             @db.VarChar(80)
+  templateVersion Int                @default(1)
+  status          RoleStatus         @default(ACTIVE)
+  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
+  tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   memberships     MembershipRole[]
   permissions     RolePermission[]
 
@@ -255,6 +274,53 @@ model RolePermission {
 
   @@id([tenantId, roleId, permissionCode])
   @@index([permissionCode, scope])
+}
+
+enum TenantInvitationKind {
+  INITIAL_OWNER
+  MEMBER
+}
+
+enum TenantInvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+// Forward SQL also pins canonical collation, partial uniqueness and lifecycle.
+// INITIAL_OWNER persistence awaits an approved platform issuer identity.
+model TenantInvitation {
+  id                      String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                String                 @db.Uuid
+  kind                    TenantInvitationKind
+  status                  TenantInvitationStatus @default(PENDING)
+  roleCode                RoleTemplate?
+  recipientCanonicalEmail String                 @db.VarChar(254)
+  tokenDigest             Bytes                  @unique @db.ByteA
+  issuedByMembershipId    String                 @db.Uuid
+  issuedByUserId          String                 @db.Uuid
+  issuedAt                DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  expiresAt               DateTime               @db.Timestamptz(3)
+  acceptedAt              DateTime?              @db.Timestamptz(3)
+  acceptedMembershipId    String?                @db.Uuid
+  revokedAt               DateTime?              @db.Timestamptz(3)
+  revokedByMembershipId   String?                @db.Uuid
+  revokedByUserId         String?                @db.Uuid
+  expiredAt               DateTime?              @db.Timestamptz(3)
+  replacesId              String?                @db.Uuid
+  tenant                  Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  role                    Role?                  @relation(fields: [tenantId, roleCode], references: [tenantId, code], onDelete: Restrict, onUpdate: Restrict)
+  issuer                  Membership             @relation("InvitationIssuer", fields: [tenantId, issuedByMembershipId, issuedByUserId], references: [tenantId, id, userId], onDelete: Restrict, onUpdate: Restrict, map: "TenantInvitation_issuer_fkey")
+  revoker                 Membership?            @relation("InvitationRevoker", fields: [tenantId, revokedByMembershipId, revokedByUserId], references: [tenantId, id, userId], onDelete: Restrict, onUpdate: Restrict, map: "TenantInvitation_revoker_fkey")
+  recipient               Membership?            @relation("InvitationRecipient", fields: [tenantId, acceptedMembershipId], references: [tenantId, id], onDelete: Restrict, onUpdate: Restrict, map: "TenantInvitation_recipient_fkey")
+  predecessor             TenantInvitation?      @relation("InvitationReplacement", fields: [tenantId, replacesId], references: [tenantId, id], onDelete: Restrict, onUpdate: Restrict, map: "TenantInvitation_replaces_fkey")
+  successor               TenantInvitation?      @relation("InvitationReplacement")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, replacesId])
+  @@index([tenantId, status, issuedAt, id])
+  @@index([status, expiresAt, id])
 }
 
 // NULL actor represents a system event, independently of PLATFORM/TENANT scope.

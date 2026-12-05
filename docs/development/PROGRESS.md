@@ -1,5 +1,214 @@
 # Development progress
 
+## Task 2.8.4B creation receipt persistence — 2026-12-05
+
+The owner approved immutable self-service receipts, a future configurable
+default quota of three, and retention through company closure, suspension,
+owner transfer and membership removal. Historical companies without receipts
+and controlled onboarding remain outside the quota. Retention and erasure
+require review before production. This slice implements persistence only.
+
+Migration `20261205120000_self_service_company_creation` has SHA-256
+`03a616ec6958d4d78c8c9965a344520a4f31323447e82dc4289c336ec432b7dc`.
+The four-column table has restricted User and Tenant references, unique
+tenant and attempt identifiers, a creator B-tree and an INSERT-statement
+timestamp. ENABLE and FORCE RLS apply with zero production policies or grants.
+The guarded fixture receives SELECT and column INSERT on the three IDs.
+The runtime verifier pins the schema, ACLs, policies and invoker trigger.
+Fault injection rejected 44 unsafe configurations and ten receipt statements
+under forged runtime and bootstrap contexts. Two rollback-only administrator
+operations proved the trigger rejected UPDATE and DELETE independently of
+fixture ACLs. Fixture development CONNECT and three ledger UPDATE attempts
+were denied.
+
+Fresh preparation applied migrations 1–4 as administrator and 5–8 as
+restricted migrator. All eight ledger rows finished with matching hashes and
+redeploy was a no-op. The representative seven-to-eight upgrade preserved
+all thirteen previous table snapshots, including the synthetic owner
+workspace and invitation. It created no historical receipts. Both paths
+matched schema dumps, owner, role and ACL evidence. Concurrent initialization,
+nonempty targets, unexpected roles and credential files were refused. A
+failure on the second database left the first four migrations and both
+partial-state retries were refused.
+
+**567 tests passed in 35 suites.** Offline and HTTP 275, real PostgreSQL 251,
+authentication 30, Redis 11. All 20 receipt tests also passed on the upgrade
+path. The 12 applied indexed credential cases passed and rolled back.
+Prisma validation, generation and schema diff, lint, typecheck, production
+build, formatting and Git whitespace checks passed. An initial GraphQL
+setup timeout cleared on retry with the original timeout.
+
+The local run used Windows Node 24.22.3 with PostgreSQL 18 and Redis on
+isolated alternate loopback ports 15434 and 16381. Scratch copies adapted
+port and Redis project literals. The cached Node and Prisma tooling was
+Windows-only and a Linux runner image was unavailable locally. Hosted
+Linux CI on 2.8.4B remains pending. All task-owned containers, networks,
+the Redis test volume and scratch files were removed. The existing
+services retained their IDs, start times, mounts and healthy states.
+
+Task 2.8.4A is approved. After source review of the migration, verifier and
+receipt tests, the owner locally accepted the implemented and verified
+Task 2.8.4B. Hosted Linux CI and merge remain pending. Production
+provisioning and receipt access remain unauthorized.
+
+The creator-index case demonstrates usability with sequential scans disabled.
+It provides no production performance measurement. The identifier-update
+cases exercise the existing immutability protection, and the migration
+explicitly declares ON UPDATE RESTRICT. The verifier evidence covers the
+specified catalog checks and injected faults.
+
+Task 2.8.4C has not started and requires separate approval for test-only
+orchestration and quota enforcement. The lock order, receipt reconciliation,
+configuration bound, atomic rollback and proof isolation review conditions
+are recorded in the architecture.
+[Receipt architecture and next review](../architecture/ONBOARDING.md#task-284b-persistence-boundary)
+
+## Task 2.8.4A self-service design — 2026-12-05
+
+Verified the clean, synchronized `feature/tenant-onboarding` checkpoint
+`290c707`, following implementation `a8978ec`. PR #7 is open and unmerged.
+Hosted run 47392069001 passed checks, database and redis on that revision.
+The retained local baseline is 547 tests across 34 suites. All seven migration
+checksums matched. The earlier Windows scratch run remains separate evidence.
+[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Checkpoint CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47392069001)
+
+Designed a dedicated immutable creator receipt, user-serialized quota, and
+proof-bound self-service completion using the test-only provisioning core.
+Owner review is pending on counted closures, historical attribution and
+retention. Task 2.8.4B and production capabilities await approval.
+[Self-service design](../architecture/ONBOARDING.md#task-284a-self-service-security-and-persistence-design)
+
+## Task 2.8.3B test-only transaction core — 2026-12-04
+
+Implemented pending creation and first-owner activation in the caller-owned
+transaction. The synthetic proof issuer lives under `test/`, binds exact
+operation, actor, owner, tenant, normalized creation input, correlation and
+lifetime, and issues proofs only for run-owned IDs. The core checks the
+transaction's actual fixture database and role. Production Nest cannot resolve
+it. No production role, ACL, policy, SQL function or invitation capability
+was added. The existing standalone catalog bootstrap passed its creation,
+idempotency, active-match and drift checks.
+
+The owner locally accepted Task 2.8.3B based on **547 passing tests across
+34 suites.** Offline and HTTP 275, real PostgreSQL
+231, authentication 30, Redis 11. All 25 provisioning cases also passed on
+the upgraded database. The verifier rejected 32 privilege and catalog faults
+and six forged-context writes under runtime and bootstrap. The indexed
+credential probe passed all 12 selective cases and verified restoration.
+Prisma validation and generation, production build, lint, and typecheck
+passed.
+
+Fresh preparation ran the four pinned administrator migrations followed by
+restricted migrations 5–7 and a no-op redeploy. The six-to-seven upgrade
+preserved the synthetic owner workspace and all twelve preexisting table
+snapshots. Both paths matched all seven checksums, had thirteen ENABLE/FORCE
+RLS tables and had no Prisma schema drift. The schema dumps, role attributes
+and database ACLs matched across paths. Interrupted initialization rejected
+unexpected roles, files and an occupied target. A deliberately failed second
+database left only the first four migrations and refused both retry paths.
+
+The local run used Windows Node 24.22.3 and owned PostgreSQL 18 and Redis
+containers on alternate loopback ports. Scratch copies changed only test
+endpoint and Compose project literals. The Linux image downloads stalled.
+The default-port Linux workflow on the new changes remains pending in hosted
+CI. The prior green run applies to checkpoint `3a95c98`.
+
+Removed the three PostgreSQL clusters, private runner, Redis container and
+volume, networks and scratch files. The original PostgreSQL and Redis
+containers kept their IDs, start times, mounts and healthy states. The
+workspace dependency directory and all seven SQL migration files were
+preserved.
+
+Task 2.8.4 should review the self-service intent and proof boundary, durable
+creator attribution and user-serialized quota before implementing its
+foundation. Public registration and production provisioning remain gated.
+
+## Task 2.8.3B starting checkpoint — 2026-12-04
+
+The working tree was clean on `feature/tenant-onboarding` at `3a95c98`.
+GitHub confirmed PR #7 open, unmerged and conflict-free with all three jobs
+passing on the exact checkpoint in run 47367246884. The baseline is
+521 locally accepted tests in 33 suites and seven matching migration
+checksums.
+[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Checkpoint CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47367246884)
+
+## Task 2.8.3A provisioning capability design — 2026-12-02
+
+The owner locally accepted Task 2.8.2 at 521 tests across 33 suites. Hosted
+CI and merge remain pending. Task 2.8.3A records the proposed statement,
+proof, RLS and transaction boundaries for pending creation and first-owner
+activation. The recommended 2.8.3B slice exercises both operations through
+the existing isolated fixture identity and grants no production capability.
+The owner approved the design for strictly test-only implementation on
+2026-12-02. Preserve proof isolation and exact binding, actual fixture
+database and login verification, production module isolation and existing
+role-provisioning behavior. Production capability approval remains open.
+Task 2.8.3B awaits a separate instruction to start.
+[Capability design](../architecture/ONBOARDING.md#task-283a-secure-provisioning-capability)
+
+## Task 2.8.2 invitation persistence — 2026-12-02
+
+Implemented and locally verified on `feature/tenant-onboarding` at base
+`e81956b`. Task 2.8.1 architecture is approved. Migration
+`20261202140000_tenant_invitation_foundation` has SHA-256
+`cdd7a69e5c4d2a06061ef52e7fca0269f54173aa833f33e45a8ba3f5a6b6e3e5`.
+The migration adds one migrator-owned ENABLE/FORCE RLS table with no
+runtime or bootstrap privileges. The guarded fixture grants SELECT, INSERT
+and UPDATE on the exact test database. The runtime verifier pins the new
+ownership, policy, privilege and lifecycle-trigger expectations and rejects
+unexpected access. All six historical SQL files retain their checksums.
+
+The exact CI bootstrap deployed migrations 1–4 as the administrator and
+5–7 as the restricted migrator on a fresh PostgreSQL 18.7 cluster. All seven
+ledger rows were finished and checksum-matched. Redeployment was a no-op.
+A separate representative six-migration database upgraded as the same
+restricted role. Its synthetic owner workspace and all twelve prior
+table snapshots were identical after the upgrade. Before fixture
+provisioning the new table had zero policies. Prisma schema diff detected no
+drift on either path. A third cluster confirmed refusal of unexpected
+roles, credential files, nonempty targets and partial-state retries after the
+second database failed during preparation.
+
+**521 tests passed in 33 suites.** This includes 274 offline/HTTP, 206 real
+PostgreSQL, 30 authentication and 11 Redis tests. The 24 new invitation
+tests also passed on the upgrade path. The privilege verifier rejected 26
+injected faults and the administrator login. The applied indexed login probe
+passed all 12 selective cases and verified rollback. Prisma validation and
+generation, production build, lint, typecheck, formatting and whitespace
+checks passed. Verification used an isolated Linux runner and a marked
+Redis service on its private loopback. The local Redis lifecycle harness
+adapted only its private container namespace and retained real outage and
+restart checks. Hosted CI and merge remain pending for Task 2.8.2.
+
+Removed the disposable runner, three PostgreSQL clusters, marked Redis
+container and volume, network, Node image and scratch files. The existing
+PostgreSQL and both Redis services retained their container IDs, start times,
+mounts and healthy states. The lockfile install was limited to the approved
+disposable runner.
+
+The `INITIAL_OWNER` enum value and pending uniqueness index are present.
+Production rows of that kind are blocked until Task 2.11 supplies a typed,
+auditable platform issuer. The next review is the exact least-privilege
+provisioning and activation matrix for Task 2.8.3. No onboarding endpoint,
+credential exchange, delivery or privileged onboarding capability is exposed.
+[Onboarding architecture and implementation boundary](../architecture/ONBOARDING.md)
+
+## Task 2.8.1 onboarding architecture — 2026-12-02
+
+Verified `feature/tenant-onboarding` started clean at `e81956b`, matching
+local and live main. PR #6 merged both authentication and the fresh CI bootstrap
+correction after successful `checks`, `database` and `redis` jobs on `a185010`.
+The final recorded baseline is 497 tests across 32 suites.
+[PR #6](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/6) · [Backend CI run](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/46887571853)
+
+The proposed architecture covers company registration, controlled initial owners,
+tenant invitations, scoped persistence, transaction ordering and both database
+acceptance paths. Live registration depends on Tasks 2.9 and 2.10. Platform
+onboarding depends on Task 2.11. The next gate is owner approval of the proposal
+and the exact scope for 2.8.2. The checkpoints below retain their historical
+status.
+[Architecture proposal](../architecture/ONBOARDING.md)
+
 ## Task 2.7 fresh CI bootstrap correction — 2026-12-02
 
 The CI administrator now deploys the four pinned historical migrations to both

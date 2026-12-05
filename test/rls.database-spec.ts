@@ -27,8 +27,10 @@ const tables = [
   'RefreshToken',
   'Role',
   'RolePermission',
+  'SelfServiceCompanyCreation',
   'Session',
   'Tenant',
+  'TenantInvitation',
   'User',
 ];
 
@@ -207,7 +209,7 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
       });
     expect(await denied(attempt())).toBe(true);
   });
-  it('enables and forces RLS on exactly twelve application tables with migration ownership', async () => {
+  it('enables and forces RLS on exactly fourteen application tables with migration ownership', async () => {
     const r = await runtime.$queryRaw<
       Array<{ name: string; enabled: boolean; forced: boolean; owner: string }>
     >`SELECT c.relname name,c.relrowsecurity enabled,c.relforcerowsecurity forced,pg_get_userbyid(c.relowner) owner FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relname<>'_prisma_migrations' ORDER BY c.relname COLLATE "C"`;
@@ -216,7 +218,7 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
       r.every((x) => x.enabled && x.forced && x.owner === 'hanoflow_migrator'),
     ).toBe(true);
   });
-  it('has explicit role/command/predicate policies and no SECURITY DEFINER helper', async () => {
+  it('has explicit policies and only the approved credential SECURITY DEFINER helper', async () => {
     const p = await runtime.$queryRaw<
       Array<{
         name: string;
@@ -226,7 +228,7 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
         check: string | null;
       }>
     >`SELECT policyname name,cmd,roles::text[] roles,qual,with_check "check" FROM pg_policies WHERE schemaname='public' ORDER BY tablename,policyname`;
-    expect(p.filter((x) => x.name === 'fixture_test_only')).toHaveLength(12);
+    expect(p.filter((x) => x.name === 'fixture_test_only')).toHaveLength(13);
     expect(p.filter((x) => x.roles.includes('public'))).toHaveLength(0);
     expect(
       p
@@ -247,7 +249,7 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
         source: string;
       }>
     >`SELECT proname name,prosecdef definer,proconfig config,prosrc source FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='hf_security' ORDER BY proname`;
-    expect(f).toHaveLength(7);
+    expect(f).toHaveLength(9);
     expect(
       f.every(
         (x) =>
@@ -258,7 +260,7 @@ describe('Restricted PostgreSQL role and RLS acceptance', () => {
     ).toBe(true);
     expect(
       f.filter((x) => x.source.includes('FROM public.')).map((x) => x.name),
-    ).toEqual(['find_login_user_id']);
+    ).toEqual(['enforce_invitation_lifecycle', 'find_login_user_id']);
   });
   it.each(['', 'not-a-uuid', '00000000-0000-0000-0000-000000000000'])(
     'denies invalid/unrelated tenant context %s',

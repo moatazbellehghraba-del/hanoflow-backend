@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { verifyAuthLookupContract } from './auth-lookup-contract.js';
+import { verifyCreationReceiptContract } from './creation-receipt-contract.js';
 
 export class DatabaseSecurityConfigurationError extends Error {
   constructor() {
@@ -91,8 +92,32 @@ export async function verifyRuntimeIdentity(db: PrismaClient): Promise<void> {
         AND (has_table_privilege(current_user,c.oid,'DELETE,TRUNCATE,REFERENCES,TRIGGER')
           OR has_any_column_privilege(current_user,c.oid,'REFERENCES')
           OR (c.relname<>'_prisma_migrations' AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity))))
+      AND EXISTS (SELECT 1 FROM pg_class t
+        WHERE t.oid=to_regclass('public."TenantInvitation"') AND t.relkind='r'
+        AND t.relowner='hanoflow_migrator'::regrole AND t.relrowsecurity AND t.relforcerowsecurity
+        AND NOT has_table_privilege(current_user,t.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
+        AND NOT has_any_column_privilege(current_user,t.oid,'SELECT,INSERT,UPDATE,REFERENCES')
+        AND NOT EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=t.oid AND a.attacl IS NOT NULL)
+        AND NOT EXISTS (SELECT 1 FROM aclexplode(t.relacl) a WHERE a.grantee<>t.relowner
+          AND NOT (current_database()='hanoflow_test'
+            AND a.grantee='hanoflow_test_fixture'::regrole AND NOT a.is_grantable
+            AND a.privilege_type IN ('SELECT','INSERT','UPDATE')))
+        AND NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid=t.oid
+          AND NOT (current_database()='hanoflow_test' AND p.polname='fixture_test_only'
+            AND p.polroles=ARRAY['hanoflow_test_fixture'::regrole::oid]
+            AND p.polpermissive AND p.polcmd='*'
+            AND pg_get_expr(p.polqual,p.polrelid) IS NOT DISTINCT FROM '(current_database() = ''hanoflow_test''::name)'
+            AND pg_get_expr(p.polwithcheck,p.polrelid) IS NOT DISTINCT FROM '(current_database() = ''hanoflow_test''::name)'))
+        AND (SELECT count(*)=1 AND bool_and(tgname='tenant_invitation_lifecycle'
+            AND tgenabled='O' AND tgtype=23 AND tgqual IS NULL AND tgnargs=0
+            AND tgfoid=to_regprocedure('hf_security.enforce_invitation_lifecycle()'))
+          FROM pg_trigger WHERE tgrelid=t.oid AND NOT tgisinternal))
       AS safe FROM pg_roles r WHERE r.rolname=current_user`;
-    if (rows.length !== 1 || rows[0]?.safe !== true)
+    if (
+      rows.length !== 1 ||
+      rows[0]?.safe !== true ||
+      !(await verifyCreationReceiptContract(db))
+    )
       throw new DatabaseSecurityConfigurationError();
   } catch (error) {
     if (
