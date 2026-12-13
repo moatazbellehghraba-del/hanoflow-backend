@@ -15,6 +15,7 @@ type TenantEvent = {
       status: 'ACTIVE' | 'SUSPENDED' | 'REMOVED';
     }
   | { kind: 'context_selected' }
+  | { kind: 'onboarding_started' | 'activated' }
 );
 @Injectable()
 export class TenantAuditWriter {
@@ -28,7 +29,9 @@ export class TenantAuditWriter {
         targetType:
           event.kind === 'context_selected'
             ? 'Session'
-            : event.kind === 'roles_provisioned'
+            : event.kind === 'roles_provisioned' ||
+                event.kind === 'onboarding_started' ||
+                event.kind === 'activated'
               ? 'Tenant'
               : 'Membership',
         targetId: event.targetId,

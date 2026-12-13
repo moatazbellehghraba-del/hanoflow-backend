@@ -1,12 +1,10 @@
 # Task 2.7 implementation and verification report
 
-Implementation completed on 2026-12-01; locally accepted on 2026-12-02. GitHub CI
-and merge remain pending; the approved duplicate CI correction is locally validated.
-Current [acceptance, cleanup and integration report](TASK-2.7-FINAL-AUTOMATED-REPORT.md)
-includes the approved 35-assertion real-browser result. Earlier implementation
-checkpoint statements below are historical. Branch
-`feature/authentication-api`, HEAD `7cd0a9e496067a74a1daf863d080e8819e9fa008`.
-Changes remain unstaged and uncommitted. No push, merge, deployment or Task 2.8.
+Implementation completed on 2026-12-01 and was locally accepted on 2026-12-02.
+PR #6 merged after all three hosted jobs passed on `a185010`. The final local
+baseline is 497 tests in 32 suites. The sections below describe the earlier
+implementation checkpoint and its measured results.
+[Final acceptance and merge evidence](TASK-2.7-FINAL-AUTOMATED-REPORT.md)
 
 ## Recovery and completed work
 

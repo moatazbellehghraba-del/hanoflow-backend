@@ -11,6 +11,7 @@ import { REDIS_PROBE_CLIENT } from '../src/infrastructure/redis/redis.config.js'
 import { RedisService } from '../src/infrastructure/redis/redis.service.js';
 import { PrismaService } from '../src/infrastructure/database/prisma.service.js';
 import { AuthGuard } from '../src/modules/auth/auth.guard.js';
+import { TenantProvisioningService } from '../src/modules/onboarding/tenant-provisioning.service.js';
 
 class TestDto {
   @IsString()
@@ -69,6 +70,12 @@ describe('HTTP foundation', () => {
     expect(response.body).toEqual({ status: 'ok' });
     expect(query).not.toHaveBeenCalled();
     expect(redis).not.toHaveBeenCalled();
+  });
+  it('keeps the fixture-only provisioning core out of the normal application', async () => {
+    expect(() => app.get(TenantProvisioningService)).toThrow();
+    await request(app.getHttpServer() as import('node:http').Server)
+      .post('/api/v1/onboarding/registrations')
+      .expect(404);
   });
   it('reports database readiness after a successful query', async () => {
     query.mockResolvedValueOnce([{ value: 1 }]);

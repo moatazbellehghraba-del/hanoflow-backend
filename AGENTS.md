@@ -2,12 +2,13 @@
 
 ## Authentication — Task 2.7
 
-Implemented and locally accepted on 2026-12-02 (496 tests/32 suites, 85 real HTTP,
-40 preflight/security and 35 real-browser assertions). GitHub CI and merge are
-pending. The approved duplicate CI block correction is locally validated; obtain
-green hosted checks and merge approval before integration. Manual Postman fixtures were removed with guarded cleanup; no default
-users exist. Preserve all production-release restrictions. Do not start Task 2.8
-without separate authorization.
+Merged through PR #6 on 2026-12-02 after successful hosted checks, database and
+redis jobs. The final local baseline is 497 tests in 32 suites. The earlier
+acceptance includes 85 supplemental HTTP, 40 preflight/security and 35 real-browser
+assertions. Guarded cleanup removed the manual Postman fixtures. Preserve all
+production-release restrictions. Task 2.8.1 architecture and the Task 2.8.2
+persistence scope are approved. Task 2.8.3 and privileged onboarding
+capabilities require explicit approval.
 
 Follow docs/architecture/AUTHENTICATION.md for current transports and proof paths.
 AuthModule is non-global. APP_GUARD defaults to authentication required; only the
@@ -37,7 +38,7 @@ explicit429 never becomes outage bypass. Retain all420 original test intents and
 the new real authentication suite under exact test PostgreSQL/marked Redis6381.
 Manual fixtures are temporary, manifest-owned, test-only, with hidden/stdin
 passwords. No permanent/default administrator is seeded. Future business handlers
-still need current resource/RBAC and reviewed tenant/abuse checks. Task2.8 is absent.
+still need current resource/RBAC and reviewed tenant/abuse checks.
 The earlier foundation sections below retain their historical scope statements.
 
 ## Restricted database access — Task 2.6

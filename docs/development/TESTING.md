@@ -100,8 +100,48 @@ Verify that a second deployment reports no pending migrations and that repeat
 preparation refuses the initialized target. Continue through fixture policies,
 build, database acceptance, marked Redis authentication and the applied indexed
 lookup gate. Local acceptance of bootstrap changes requires this fresh run.
-The real database suites check the six checksums, table and schema ownership,
+The real database suites check the eight checksums, table and schema ownership,
 migrator privileges, role memberships and FORCE RLS.
+
+### Tenant invitation persistence
+
+On a disposable fresh CI database, run the existing
+`node scripts/database-security.mjs test-fixtures` command after migration
+seven. On a separately guarded six-migration test database with historical
+fixture policies already present, apply the new migration with the restricted
+migration login, then run `node scripts/database-security.mjs test-invitation-fixtures`
+to install only the new table's fixture access. The focused command is
+`npm run test:db -- --testPathPatterns=tenant-invitation.database-spec`.
+The fixture suite rolls back its own rows and needs only SELECT, INSERT and
+UPDATE for invitations. Its cases cover database wall-clock expiry, lineage,
+immutability, lifecycle, tenant-scoped foreign keys and actual runtime denial.
+The existing verifier fault-injection gate checks the invitation ACL, policies
+and lifecycle trigger in uncommitted transactions.
+
+### Test-only tenant provisioning
+
+Run `npm run test:db -- --testPathPatterns=tenant-provisioning.database-spec`
+on the guarded fixture database after migration seven. The test harness
+allocates its own fixture IDs and uses two independent connections for the
+slug, owner and lock tests. The core verifies the actual caller transaction
+uses the fixture login on `hanoflow_test`. The verifier script exercises
+forged runtime and bootstrap contexts, and rejects otherwise unauthorized
+effective grants or executable definer behavior in rolled-back test
+transactions. The offline HTTP suite checks production module and route
+isolation.
+
+### Self-service creation receipts
+
+After migration 8, the fresh gate uses `node scripts/database-security.mjs test-fixtures`.
+An isolated seven-migration test database with the existing fixture policies
+uses `node scripts/database-security.mjs test-creation-receipt-fixtures` after
+the upgrade. The focused command is
+`npm run test:db -- --testPathPatterns=self-service-company-creation.database-spec`.
+The fixture suite rolls back its rows. The negative verifier proves the trigger
+blocks UPDATE and DELETE in a rollback-only administrator transaction with
+the trigger still active and the table ACLs and RLS unchanged. It also checks
+receipt access denial under forged runtime and bootstrap contexts and detects
+injected catalog drift.
 
 ## Password tests and benchmarks
 

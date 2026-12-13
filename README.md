@@ -1,17 +1,18 @@
 # HanoFlow backend
 
-Task 2.7 is implemented and locally accepted (2026-12-02), pending GitHub CI and
-merge. Acceptance: **496 tests/32 suites**, **85 supplemental HTTP assertions**,
+Task 2.7 merged through PR #6 on 2026-12-02 after all three hosted CI jobs passed.
+The final local baseline is **497 tests in 32 suites**. Earlier acceptance includes
+**85 supplemental HTTP assertions**,
 **40 preflight/security assertions**, **35 real-browser assertions, zero failures**.
 Edge 158.0.4370.45 with external playwright-core 1.65.2 verified local browser
 cookies, CSRF, CORS and the full login/refresh/logout lifecycle. Native REST,
 GraphQL, session isolation and replay verification passed. Manual fixtures are
 cleaned. See the [final report](docs/development/TASK-2.7-FINAL-AUTOMATED-REPORT.md).
-The approved duplicated CI block correction is locally validated; GitHub CI and
-merge approval remain pending.
 Production HTTPS/Secure-cookie verification, dependency advisory, hosting/proxy,
 password-screening, client coordination and operational gates remain open.
-Task 2.8 is planned; it has not started. Earlier task descriptions are history.
+The Task 2.8.1 architecture is approved. Task 2.8.2 covers invitation persistence
+and default-deny RLS.
+[Tenant onboarding and invitations](docs/architecture/ONBOARDING.md)
 
 Task2.7 adds opaque-session authentication, guarded REST/GraphQL identity,
 browser/native transports, CSRF/CORS and distributed admission controls.

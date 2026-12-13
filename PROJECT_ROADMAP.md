@@ -1,8 +1,10 @@
 # HanoFlow — Master Project Roadmap
 
 **Product:** HanoFlow (working name), by HanoLink  
-**Snapshot:** 2026-12-02 | **Document version:** 1.1  
-**Current milestone:** Task 2.7 — implemented and locally accepted; GitHub CI and merge pending  
+**Snapshot:** 2026-12-02 | **Document version:** 1.2
+
+**Current milestone:** Task 2.8.4B locally accepted after source review, hosted CI and merge pending
+
 **Purpose:** Living roadmap and handoff reference for the founder, ChatGPT, Codex and Claude Code.
 
 ## 1. Product vision
@@ -20,7 +22,7 @@ Status legend: `[x]` accepted and merged; `[ ]` pending; **IN PROGRESS** partial
 | Phase                  | Status      | Accepted milestones |
 | ---------------------- | ----------- | ------------------- |
 | 1. Infrastructure      | Complete    | 7/7                 |
-| 2. Identity and access | In progress | 6/12 (50%)          |
+| 2. Identity and access | In progress | 7/12 (58%)          |
 | 3. Core delivery       | Proposed    | 0/15                |
 | 4. Finance             | Proposed    | 0/13                |
 | 5. Integrations        | Proposed    | 0/12                |
@@ -28,7 +30,7 @@ Status legend: `[x]` accepted and merged; `[ ]` pending; **IN PROGRESS** partial
 | 7. Production          | Proposed    | 0/15                |
 | 8. Advanced features   | Proposed    | 0/6                 |
 
-Last merged baseline: **420 tests / 27 suites**, 12 application tables, five migrations. Task 2.7 is implemented and locally accepted at **496 tests / 32 suites**, plus 85 HTTP, 40 preflight/security and 35 real-browser assertions, with six active migrations. Its merge checkbox remains unchecked until GitHub CI and merge are confirmed. The dashboard counts merged milestones. Percentages count milestones, not effort or total product completion.
+The merged baseline is **497 local tests in 32 suites**, 12 application tables and six migrations. The earlier Task 2.7 acceptance includes 85 supplemental HTTP, 40 preflight/security and 35 real-browser assertions. All three hosted jobs passed on the final PR revision before merge. The dashboard counts merged milestones.
 
 ## 4. Confirmed technical architecture
 
@@ -75,8 +77,8 @@ Last merged baseline: **420 tests / 27 suites**, 12 application tables, five mig
 - [x] **2.4** Session, AccessToken, RefreshToken. Digest-only storage, atomic rotation, strict replay revocation, expiry and audit. 324 tests / 24 suites.
 - [x] **2.5** Role, Permission, MembershipRole, RolePermission. Tenant context, trusted proofs, delegation limits, last-owner invariant, transactional tenant selection. 388 tests / 26 suites.
 - [x] **2.6** Restricted PostgreSQL runtime, ENABLE/FORCE RLS on all 12 application tables, transaction-local contexts, fixture/bootstrap isolation, insert-only runtime audit, runtime privilege verification. 420 tests / 27 suites (241 offline, 168 PostgreSQL, 11 Redis).
-- [ ] **2.7 — IMPLEMENTED / LOCALLY ACCEPTED** Public authentication APIs. The fresh CI bootstrap correction passed 497 local tests. PR #6 awaits green hosted CI and merge.
-- [ ] **2.8** Controlled and self-service onboarding, tenant/owner creation, invitations, existing-account membership joining; preserve eligibility and last-owner rules. Design gate first.
+- [x] **2.7** Public authentication APIs and fresh CI database bootstrap correction. PR #6 merged after all three hosted jobs passed.
+- [ ] **2.8 IN PROGRESS** Onboarding architecture approved. Invitation persistence is the first implementation slice.
 - [ ] **2.9** Email verification, password recovery, expiring single-use action tokens, credential change and session revocation.
 - [ ] **2.10** Reliable email delivery, templates, BullMQ retries, durable outbox if needed; no raw secrets in job payloads.
 - [ ] **2.11** Separate platform roles, controlled elevated access, MFA and audit.
@@ -84,50 +86,73 @@ Last merged baseline: **420 tests / 27 suites**, 12 application tables, five mig
 
 ### Applied migration history
 
-| Task                             | Migration                                         |
-| -------------------------------- | ------------------------------------------------- |
-| 2.2                              | `20261126190000_core_identity`                    |
-| 2.3                              | `20261126200000_password_credential`              |
-| 2.4                              | `20261126210000_sessions_and_tokens`              |
-| 2.5                              | `20261126220000_rbac_tenant_context`              |
-| 2.6                              | `20261127210000_restricted_runtime_rls`           |
-| 2.7 (locally accepted, unmerged) | `20261127220000_authentication_credential_access` |
+| Task | Migration                                         |
+| ---- | ------------------------------------------------- |
+| 2.2  | `20261126190000_core_identity`                    |
+| 2.3  | `20261126200000_password_credential`              |
+| 2.4  | `20261126210000_sessions_and_tokens`              |
+| 2.5  | `20261126220000_rbac_tenant_context`              |
+| 2.6  | `20261127210000_restricted_runtime_rls`           |
+| 2.7  | `20261127220000_authentication_credential_access` |
 
 Do not rewrite applied migrations. Both databases have the exact sixth migration; its SHA-256 is `4195005e74266e1c8dcba92dbdcce8c45623be39e0f23d7b4f88fe901bca74a9`.
 
-## 6. Active handoff — Task 2.7
+Migration 7, `20261202140000_tenant_invitation_foundation`, is locally verified
+on disposable fresh and upgraded databases. The Task 2.8.2 working tree
+has 521 passing tests across 33 suites. Hosted verification remains pending.
 
-**Branch:** `feature/authentication-api` | **Base:** `7cd0a9e` | **Status:** implemented and locally accepted; CI/merge pending.
+## 6. Active handoff — Task 2.8
 
-Task 2.7 is implemented and locally accepted by the owner on 2026-12-02.
-GitHub CI and merge remain pending; Task 2.8 is next planned and has not started.
-Accepted evidence: 496 automated tests/32 suites, 85 supplemental real HTTP
-assertions, 40 preflight/security assertions and 35 real-browser assertions with
-zero failures. Browser: Microsoft Edge 158.0.4370.45, isolated headless context,
-standalone playwright-core 1.65.2 installed outside the repository with approval.
-Native REST, GraphQL, session management, tenant isolation, refresh rotation/replay,
-cookie storage/HttpOnly/scope, CSRF and actual browser CORS were verified.
-Local HTTP acceptance does not certify production HTTPS/Secure-cookie enforcement.
+**Branch** `feature/tenant-onboarding` · **Base** `e81956b` · **Status** Architecture approved. The privileged capability design remains open.
 
-The manifest-owned Postman fixtures were removed through the guarded cleanup
-utility: 2 users/tenants/memberships/credentials/roles, 7 sessions, 10 access tokens,
-10 refresh tokens, 13 audit events and related role mappings. The manifest was
-removed by the utility. Unrelated records, development data, six active migrations
-and historical checksums were preserved. No acceptance listeners remain on3000/5173.
+PR #7 remains open and unmerged. The synchronized Task 2.8.3 checkpoint
+`290c707` passed `checks`, `database` and `redis` in hosted run 47392069001.
+[PR #7](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/7) · [Checkpoint CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/47392069001)
 
-Merge preparation found two identical authentication CI blocks with duplicate
-auth_redis IDs. The owner-approved correction removed only the second block on
-2026-12-02; local YAML/schema/reference/preservation checks passed. The local CI
-blocker is resolved; GitHub CI and merge remain pending. Production advisory
-GHSA-7mx3-vvmw-hjmv, hosting/TLS/proxy, Secure-cookie verification, compromised-
-password screening, client coordination and operational restrictions remain.
+PR #6 merged at `e81956b4d12c4a3265e779e7062f9ad09fadf004` on 2026-12-02.
+Backend CI run 46887571853 passed `checks`, `database` and `redis` on
+`a185010`. The initial failure and staged bootstrap correction are recorded
+in the Task 2.7 investigation.
+[PR #6](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/6) · [Hosted CI](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/46887571853) · [Final acceptance](docs/development/TASK-2.7-FINAL-AUTOMATED-REPORT.md)
 
-PR #6 at `b73ff28` failed during fresh database initialization. The corrected
-order passed on disposable PostgreSQL 18 with six matching migration checksums,
-twelve FORCE RLS tables and 497 passing tests in 32 suites. Owner review and
-Git integration precede a new hosted run. All three jobs must pass before merge.
-[Fresh bootstrap verification](docs/development/TASK-2.7-HOSTED-CI-INVESTIGATION.md)
-Task 2.8 remains a future design gate after merge and separate authorization.
+Verified eligible users may open companies through self-service with an initial
+configurable limit of three per user. Controlled onboarding is supported.
+ADMIN-to-ADMIN invitations use the existing RBAC ceiling. Each invitation
+carries one predefined role, with expiry after 72 hours for employees or seven
+days for initial owners. GraphQL handles management and REST handles
+registration and invitation credential exchanges. Acceptance leaves the
+current tenant selection intact. Membership restoration remains separate.
+
+### Task 2.8 subtasks
+
+| Task   | Deliverable and dependency                                                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.8.1  | Architecture and business rules approved.                                                                                                                    |
+| 2.8.2  | Invitation persistence and default-deny RLS locally accepted. Hosted CI and merge pending.                                                                   |
+| 2.8.3A | Security design approved for strictly test-only implementation.                                                                                              |
+| 2.8.3B | Test-only core accepted at checkpoint `290c707` with local and hosted verification. Merge pending.                                                           |
+| 2.8.4A | Receipt and quota design approved. Closed companies count, historical and controlled companies are excluded, and retention review precedes production.       |
+| 2.8.4B | Immutable receipt persistence implemented, locally verified and locally accepted after source review at 567 tests in 35 suites. Hosted CI and merge pending. |
+| 2.8.4C | Not started. Test-only orchestration and quota implementation require separate approval. Production provisioning and receipt access remain unauthorized.     |
+| 2.8.5  | Internal controlled onboarding after provisioning. Live platform access requires 2.11 authorization and MFA.                                                 |
+| 2.8.6  | Invitation management using current tenant RBAC and guarded delivery fixtures.                                                                               |
+| 2.8.7  | Atomic acceptance after provisioning, management and approval of the recipient access path.                                                                  |
+| 2.8.8  | Protected REST/GraphQL integration for reviewed operations.                                                                                                  |
+| 2.8.9  | Real-service, fresh/upgrade database, security, hosted CI and documentation gates.                                                                           |
+
+Each forward migration requires a representative existing database upgrade
+and fresh hosted bootstrap verification. Preserve the four pinned historical
+migrations in the administrator phase and apply later migrations as the
+restricted migrator. Verify ledger checksums, interrupted initialization safety,
+actual restricted privileges, FORCE RLS and green hosted checks before merge.
+[Architecture and acceptance plan](docs/architecture/ONBOARDING.md)
+
+The 2.8.3B core reuses the existing seven-role catalog. Local real PostgreSQL
+verification covered fresh and upgraded databases on private alternate
+loopback ports. The production privilege delta is empty. A real production capability awaits
+independent mailbox and identity proof, delivery and platform authority
+from Tasks 2.9–2.11 as applicable. The current invitation migration continues
+to reject initial-owner rows.
 
 ### Security invariants and open debt
 
@@ -263,16 +288,17 @@ Manual acceptance / CI / merge status:
 
 ## 10. Change log and handoff history
 
-| Date       | Update                                             | Evidence / status                                                                                                           |
-| ---------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-01 | Initial master roadmap created                     | Conversation-derived snapshot; 2.7 still in progress                                                                        |
-| 2026-12-02 | Task 2.7 locally accepted; manual fixtures cleaned | 496 tests/32 suites, 85 HTTP, 40 preflight and 35 real-browser assertions; CI correction validated; GitHub CI/merge pending |
-| 2026-12-02 | Fresh database bootstrap correction verified       | 497 tests/32 suites, six checksums, restricted ownership and restart refusal verified. Hosted CI and merge pending.         |
+| Date       | Update                                               | Evidence / status                                                                                                           |
+| ---------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | Initial master roadmap created                       | Conversation-derived snapshot; 2.7 still in progress                                                                        |
+| 2026-12-02 | Task 2.7 locally accepted; manual fixtures cleaned   | 496 tests/32 suites, 85 HTTP, 40 preflight and 35 real-browser assertions; CI correction validated; GitHub CI/merge pending |
+| 2026-12-02 | Fresh database bootstrap correction verified         | 497 tests/32 suites, six checksums, restricted ownership and restart refusal verified. Hosted CI and merge pending.         |
+| 2026-12-02 | Task 2.7 merged and onboarding architecture proposed | PR #6 merged at e81956b after three successful hosted jobs. Task 2.8.1 awaits approval.                                     |
 
 Append future checkpoints here or link detailed reports. Keep historical accepted milestones intact and update the current dashboard and active handoff together.
 
 ## 11. Related repository documents
 
-Consult `AGENTS.md`, `README.md`, `docs/development/PROGRESS.md`, `docs/architecture/OVERVIEW.md`, `DATABASE.md`, `API.md`, `REDIS.md`, `QUEUES.md`, `IDENTITY.md`, `PASSWORDS.md`, `SESSIONS.md`, `AUTHORIZATION.md`, `RLS.md` (architecture directory), and `docs/development/TASK-2.6-REPORT.md`, `TASK-2.6-VERIFICATION.json`, `TASK-2.7-REPORT.md`, `TASK-2.7-CREDENTIAL-PROBE.json`, `TASK-2.7-LOOKUP-EXCEPTION-DESIGN.md`. Verify paths and current contents locally. AUTHENTICATION.md and TASK-2.7-FINAL-AUTOMATED-REPORT.md contain the completed locally accepted contracts, browser evidence, cleanup and pending CI/merge gate.
+Consult `AGENTS.md`, `README.md`, `docs/development/PROGRESS.md`, `docs/architecture/OVERVIEW.md`, `DATABASE.md`, `API.md`, `REDIS.md`, `QUEUES.md`, `IDENTITY.md`, `PASSWORDS.md`, `SESSIONS.md`, `AUTHORIZATION.md`, `RLS.md` (architecture directory), and `docs/development/TASK-2.6-REPORT.md`, `TASK-2.6-VERIFICATION.json`, `TASK-2.7-REPORT.md`, `TASK-2.7-CREDENTIAL-PROBE.json`, `TASK-2.7-LOOKUP-EXCEPTION-DESIGN.md`. Verify paths and current contents locally. AUTHENTICATION.md and TASK-2.7-FINAL-AUTOMATED-REPORT.md contain the completed locally accepted contracts, browser evidence, cleanup and merge record. See [ONBOARDING.md](docs/architecture/ONBOARDING.md) for the Task 2.8 proposal.
 
 **Source limitation:** This initial roadmap consolidates the conversation and reported Codex results, not a direct repository audit. Future phase details, Phase 6 numbering, collaboration rules and estimates are proposed planning choices. Reconcile with actual repository evidence before treating the snapshot as authoritative implementation state.

@@ -53,7 +53,8 @@ export class RoleProvisioner {
     for (const code of ROLE_CODES) {
       const role = await tx.role.findUnique({
         where: { tenantId_code: { tenantId, code } },
-        include: {
+        select: {
+          templateVersion: true,
           permissions: { select: { permissionCode: true, scope: true } },
         },
       });

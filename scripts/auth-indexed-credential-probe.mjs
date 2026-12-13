@@ -252,8 +252,68 @@ async function restored(db = c) {
       "SELECT grantee,table_name,column_name,privilege_type FROM information_schema.column_privileges WHERE table_schema='public' AND grantee='hanoflow_runtime' ORDER BY table_name,column_name,privilege_type",
     )
   ).rows;
+  const invitationPolicies = ps.filter(
+    (p) => p.tablename === 'TenantInvitation',
+  );
+  const fixturePredicate = "(current_database() = 'hanoflow_test'::name)";
   assert(
-    JSON.stringify(ps) === JSON.stringify(baseline.policies),
+    JSON.stringify(
+      ps.filter((p) => p.tablename === 'SelfServiceCompanyCreation'),
+    ) ===
+      JSON.stringify(
+        applied
+          ? [
+              {
+                tablename: 'SelfServiceCompanyCreation',
+                policyname: 'fixture_receipt_insert',
+                permissive: 'PERMISSIVE',
+                roles: '{hanoflow_test_fixture}',
+                cmd: 'INSERT',
+                qual: null,
+                with_check: fixturePredicate,
+              },
+              {
+                tablename: 'SelfServiceCompanyCreation',
+                policyname: 'fixture_receipt_select',
+                permissive: 'PERMISSIVE',
+                roles: '{hanoflow_test_fixture}',
+                cmd: 'SELECT',
+                qual: fixturePredicate,
+                with_check: null,
+              },
+            ]
+          : [],
+      ),
+    'Creation receipt fixture policies restored',
+  );
+  assert(
+    JSON.stringify(invitationPolicies) ===
+      JSON.stringify(
+        applied
+          ? [
+              {
+                tablename: 'TenantInvitation',
+                policyname: 'fixture_test_only',
+                permissive: 'PERMISSIVE',
+                roles: '{hanoflow_test_fixture}',
+                cmd: 'ALL',
+                qual: fixturePredicate,
+                with_check: fixturePredicate,
+              },
+            ]
+          : [],
+      ),
+    'Invitation fixture policy restoration',
+  );
+  assert(
+    JSON.stringify(
+      ps.filter(
+        (p) =>
+          !['TenantInvitation', 'SelfServiceCompanyCreation'].includes(
+            p.tablename,
+          ),
+      ),
+    ) === JSON.stringify(baseline.policies),
     'Policy restoration',
   );
   assert(
@@ -265,7 +325,23 @@ async function restored(db = c) {
       'SELECT migration_name,checksum,finished_at,rolled_back_at FROM "_prisma_migrations"',
     )
   ).rows.filter((m) => !m.rolled_back_at);
-  assert(ms.length === (applied ? 6 : 5), 'Unexpected migration count');
+  assert(ms.length === (applied ? 8 : 5), 'Unexpected migration count');
+  if (applied)
+    assert(
+      ms.some(
+        (m) =>
+          m.migration_name === '20261205120000_self_service_company_creation',
+      ),
+      'Missing creation receipt migration',
+    );
+  if (applied)
+    assert(
+      ms.some(
+        (m) =>
+          m.migration_name === '20261202140000_tenant_invitation_foundation',
+      ),
+      'Missing invitation migration',
+    );
   for (const m of ms)
     assert(
       m.finished_at &&

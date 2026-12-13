@@ -3,8 +3,10 @@
 ## Approved correction and local regression result — 2026-12-02
 
 The correction passed locally on `feature/authentication-api` at base `b73ff28`.
-PR #6 still requires successful hosted CI and owner review before merge. The
-investigation and JSON below describe the earlier failure and diagnostic control.
+Hosted run 46887571853 then passed `checks`, `database` and `redis` on `a185010`.
+PR #6 merged at `e81956b4d12c4a3265e779e7062f9ad09fadf004` on 2026-12-02.
+The original investigation and JSON record the earlier failure and diagnostic control.
+[PR #6](https://github.com/moatazbellehghraba-del/hanoflow-backend/pull/6) · [Backend CI run](https://github.com/moatazbellehghraba-del/hanoflow-backend/actions/runs/46887571853)
 
 The failing hosted job hardened empty schemas first. Migration 1 then tried
 to create the public schema as the restricted migrator and received SQLSTATE 42501. Prisma surfaced the subsequent 25P02 from the aborted transaction.
@@ -80,8 +82,7 @@ After verification, the five disposable containers, two named volumes,
 network, temporary Node image and scratch files were removed. The three
 existing workstation services retained their container IDs, start times,
 volume names and healthy states. No host database endpoint was used by the
-runner. Local acceptance still requires green hosted checks on the corrected
-revision before merge. All production-release restrictions remain in effect.
+runner. All production-release restrictions remain in effect.
 
 ## Original investigation — 2026-12-02
 
